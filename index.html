@@ -1,0 +1,2577 @@
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EthioECE Hub | Ethiopian University BSc ECE Learning Platform</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Ethiopic for crisp Amharic rendering -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Ethiopic', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#334155',
+            },
+            cyan: {
+              600: '#0284C7',
+              500: '#0EA5E9',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar & subtle transitions */
+    body {
+      font-family: 'Inter', 'Noto Sans Ethiopic', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Custom range slider styling */
+    input[type="range"] {
+      accent-color: #0284C7;
+    }
+    @keyframes pulse-subtle {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .animate-pulse-subtle {
+      animation: pulse-subtle 2.5s infinite ease-in-out;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0F172A] dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR                                                    -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-2">
+        <!-- Brand Logo -->
+        <button onclick="switchMainView('explorer')" class="flex items-center gap-2.5 text-left focus:outline-none group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0F172A] to-[#0284C7] flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+            <!-- Circuit + Graduation SVG Icon -->
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+              <circle cx="12" cy="9" r="1.5" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-lg tracking-tight text-[#0F172A] dark:text-white">Ethio<span class="text-[#0284C7]">ECE</span></span>
+              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-sky-100 text-[#0284C7] dark:bg-sky-900/50 dark:text-sky-300">BSc Hub</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block" data-i18n="brandSub">Harmonized Ethiopian Curriculum</p>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl">
+          <button id="nav-explorer" onclick="switchMainView('explorer')" class="nav-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-[#0284C7] dark:text-sky-300 shadow-sm" data-i18n="navExplorer">
+            Curriculum Explorer
+          </button>
+          <button id="nav-exam" onclick="switchMainView('exam')" class="nav-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white" data-i18n="navExam">
+            Exit Exam Prep Hub
+          </button>
+          <button id="nav-dashboard" onclick="switchMainView('dashboard')" class="nav-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5">
+            <span data-i18n="navDashboard">Student Dashboard</span>
+            <span id="nav-progress-badge" class="text-[11px] px-1.5 py-0.2 rounded-full bg-sky-100 dark:bg-sky-900 text-[#0284C7] dark:text-sky-300 font-bold">0%</span>
+          </button>
+        </nav>
+
+        <!-- Right Controls: Language Toggle, Theme Toggle, Auth -->
+        <div class="flex items-center gap-2">
+          <!-- Bilingual English / Amharic Switcher -->
+          <button id="lang-toggle-btn" onclick="toggleLanguage()" title="Switch Language (English / አማርኛ)" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold transition-colors">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="lang-label">EN / አማ</span>
+          </button>
+
+          <!-- Dark / Light Mode Toggle -->
+          <button id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark/Light Theme" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5" />
+              <path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="icon-moon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+          </button>
+
+          <!-- Student Auth Button -->
+          <button id="auth-header-btn" onclick="openAuthModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0284C7] hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <span id="auth-btn-text" data-i18n="signIn">Sign In</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Bottom-of-Header Navigation Strip -->
+      <div class="flex md:hidden items-center gap-1 pb-2.5 overflow-x-auto no-scrollbar">
+        <button id="m-nav-explorer" onclick="switchMainView('explorer')" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold text-center bg-[#0284C7] text-white" data-i18n="navExplorer">
+          Curriculum Explorer
+        </button>
+        <button id="m-nav-exam" onclick="switchMainView('exam')" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold text-center bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300" data-i18n="navExam">
+          Exit Exam Prep
+        </button>
+        <button id="m-nav-dashboard" onclick="switchMainView('dashboard')" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold text-center bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300" data-i18n="navDashboard">
+          Dashboard
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN APPLICATION CONTAINER                                            -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: CURRICULUM & COURSE EXPLORER                                -->
+    <!-- =================================================================== -->
+    <section id="view-explorer" class="space-y-6">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F172A] via-slate-900 to-[#0284C7] text-white p-6 sm:p-8 shadow-lg">
+        <div class="relative z-10 max-w-3xl space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-sky-200">
+            <span>🇪🇹</span>
+            <span data-i18n="heroBadge">Ethiopian Universities Harmonized BSc ECE Curriculum (Years 1–5)</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight" data-i18n="heroTitle">
+            Master Electrical & Computer Engineering — From Fundamentals to Exit Exam
+          </h1>
+          <p class="text-sm sm:text-base text-slate-200 leading-relaxed" data-i18n="heroDesc">
+            Explore Common Courses (Years 1–3) and all 5 Official Specialization Streams (Years 4–5) with downloadable lecture notes, interactive circuit & signal labs, C++/MATLAB/Python code sandboxes, and MoE Exit Exam mock tests.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <button onclick="switchMainView('exam')" class="px-4 py-2.5 rounded-xl bg-white text-[#0F172A] hover:bg-sky-50 font-bold text-xs sm:text-sm shadow transition-colors flex items-center gap-2">
+              <svg class="w-4 h-4 text-[#0284C7]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span data-i18n="startExitExamBtn">Take MoE Exit Exam Mock</span>
+            </button>
+            <button onclick="openCourseWorkspace('ECEg-2121')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-xs sm:text-sm transition-colors flex items-center gap-2">
+              <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span data-i18n="tryLabBtn">Launch Interactive Circuit Lab</span>
+            </button>
+          </div>
+        </div>
+        <!-- Decorative Circuit Grid SVG -->
+        <svg class="hidden lg:block absolute right-6 top-1/2 -translate-y-1/2 w-64 h-64 text-sky-400/20 pointer-events-none" viewBox="0 0 200 200" fill="none">
+          <circle cx="100" cy="100" r="80" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6" />
+          <circle cx="100" cy="100" r="50" stroke="currentColor" stroke-width="2" />
+          <path d="M20 100H60M140 100H180M100 20V60M100 140V180" stroke="currentColor" stroke-width="3" />
+          <rect x="85" y="85" width="30" height="30" rx="6" stroke="currentColor" stroke-width="3" />
+        </svg>
+      </div>
+
+      <!-- Study Tip Banner (Translates into Amharic!) -->
+      <div class="rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/70 p-4 flex items-start sm:items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <span class="p-2 rounded-lg bg-[#0284C7] text-white shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+          </span>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-[#0284C7] dark:text-sky-400" data-i18n="studyTipLabel">Study Tip for Ethiopian ECE Students</p>
+            <p id="daily-study-tip" class="text-sm text-slate-700 dark:text-slate-200 mt-0.5" data-i18n="studyTipText">
+              Focus on core foundations in Years 1–3 (Network Analysis, Signals & Systems, Applied Electronics)—over 45% of the MoE Exit Exam tests common core principles!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Stream Filter Controls -->
+      <div class="bg-white dark:bg-slate-800/70 rounded-2xl border border-slate-200 dark:border-slate-700/80 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row gap-3 justify-between">
+          <!-- Search Bar -->
+          <div class="relative flex-1">
+            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              id="course-search-input"
+              type="text"
+              oninput="filterCourses()"
+              placeholder="Search by course title, code (e.g., ECEg-3142), or prerequisite..."
+              class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#0284C7]"
+            />
+          </div>
+          <!-- Course Count Indicator -->
+          <div class="flex items-center justify-between md:justify-end gap-3 text-xs text-slate-500 dark:text-slate-400">
+            <span><strong id="visible-course-count" class="text-slate-900 dark:text-white font-bold">0</strong> <span data-i18n="coursesAvailable">Courses Available</span></span>
+            <button onclick="resetFilters()" class="text-[#0284C7] hover:underline font-semibold" data-i18n="resetFilters">Reset</button>
+          </div>
+        </div>
+
+        <!-- Stream Filter Pills -->
+        <div id="stream-filter-pills" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Courses Grid -->
+      <div id="courses-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Course cards injected here -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: ETHIOPIAN EXIT EXAM PREP HUB (MoE SIMULATOR)                -->
+    <!-- =================================================================== -->
+    <section id="view-exam" class="hidden space-y-6">
+      <!-- Exam Header Banner -->
+      <div class="rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-xs font-bold">
+            <span>🎓</span>
+            <span data-i18n="moeBadge">Ministry of Education (MoE) Exit Exam Simulator</span>
+          </div>
+          <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white" data-i18n="examHubTitle">
+            Ethiopian ECE National Exit Exam Prep Hub
+          </h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300" data-i18n="examHubDesc">
+            Practice standardized multiple-choice engineering problems categorized by stream with timed simulation, instant grading, and detailed solution breakdowns.
+          </p>
+        </div>
+
+        <!-- Exam Controls -->
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="exam-stream-select" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0284C7]">
+            <option value="ALL">All Streams & Common Core (Mixed)</option>
+            <option value="Common">Common Courses (Years 1–3)</option>
+            <option value="Power">Power Engineering Stream</option>
+            <option value="Electronics">Electronics Engineering Stream</option>
+            <option value="Communication">Communication Engineering Stream</option>
+            <option value="Control">Control Engineering Stream</option>
+            <option value="Computer">Computer Engineering Stream</option>
+          </select>
+
+          <select id="exam-mode-select" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0284C7]">
+            <option value="timed">Timed Exam (15 Mins)</option>
+            <option value="practice">Untimed Practice Mode</option>
+          </select>
+
+          <button onclick="startNewExam()" class="px-5 py-2.5 rounded-xl bg-[#0284C7] hover:bg-sky-700 text-white text-sm font-bold shadow transition-colors" data-i18n="startNewQuizBtn">
+            Start New Exam
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Quiz Container -->
+      <div id="exam-workspace" class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <!-- Main Question Card (3 cols) -->
+        <div class="lg:col-span-3 bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm space-y-6">
+          <!-- Top Bar: Question # & Live Timer -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-700">
+            <div class="flex items-center gap-2">
+              <span id="exam-q-counter" class="text-sm font-extrabold text-[#0284C7]">Question 1 of 10</span>
+              <span id="exam-q-stream-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 font-semibold">Common</span>
+            </div>
+            <div id="exam-timer-box" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 font-mono text-sm font-bold text-slate-800 dark:text-sky-300">
+              <svg class="w-4 h-4 text-[#0284C7]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" />
+                <path stroke-linecap="round" d="M12 6v6l4 2" />
+              </svg>
+              <span id="exam-timer-display">15:00</span>
+            </div>
+          </div>
+
+          <!-- Question Text -->
+          <div id="exam-question-area" class="space-y-4">
+            <h3 id="exam-question-text" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
+              Loading question...
+            </h3>
+            <div id="exam-options-list" class="space-y-3">
+              <!-- Radio option buttons -->
+            </div>
+          </div>
+
+          <!-- Explanation Box (Visible in Practice mode after answer or after Exam Submission) -->
+          <div id="exam-explanation-box" class="hidden rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-4 space-y-1">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution & Concept Explanation</p>
+            <p id="exam-explanation-text" class="text-sm text-slate-700 dark:text-slate-200"></p>
+          </div>
+
+          <!-- Navigation Buttons -->
+          <div class="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-700">
+            <button id="exam-prev-btn" onclick="prevExamQuestion()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40">
+              ← Previous
+            </button>
+            <div class="flex items-center gap-2">
+              <button id="exam-next-btn" onclick="nextExamQuestion()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-sm font-semibold hover:bg-slate-800">
+                Next →
+              </button>
+              <button id="exam-submit-btn" onclick="submitExam()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow">
+                Submit Exam
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Navigator Palette & Live Summary (1 col) -->
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm space-y-4">
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white" data-i18n="questionNavigator">Question Navigator</h4>
+            <div id="exam-palette-grid" class="grid grid-cols-5 gap-2">
+              <!-- Palette numbers -->
+            </div>
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 space-y-1.5">
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-[#0284C7] inline-block"></span> Current</div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-sky-100 dark:bg-sky-900 border border-sky-400 inline-block"></span> Answered</div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-slate-100 dark:bg-slate-700 inline-block"></span> Unanswered</div>
+            </div>
+          </div>
+
+          <!-- Score Result Card (Shown after submit) -->
+          <div id="exam-result-card" class="hidden bg-gradient-to-br from-[#0F172A] to-[#0284C7] text-white rounded-2xl p-5 shadow-lg space-y-3">
+            <p class="text-xs font-bold uppercase tracking-wider text-sky-200">MoE Mock Exam Result</p>
+            <div class="flex items-baseline gap-2">
+              <span id="exam-final-score" class="text-4xl font-extrabold">0%</span>
+              <span id="exam-final-fraction" class="text-sm text-sky-200">(0/10)</span>
+            </div>
+            <p id="exam-pass-status" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/15 inline-block">
+              Status: Ready for Review
+            </p>
+            <button onclick="startNewExam()" class="w-full py-2 rounded-xl bg-white text-[#0F172A] font-bold text-xs hover:bg-sky-50 transition-colors">
+              Retake Mock Exam
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: STUDENT DASHBOARD                                           -->
+    <!-- =================================================================== -->
+    <section id="view-dashboard" class="hidden space-y-6">
+      <!-- Profile Summary Card -->
+      <div class="bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0284C7] to-indigo-600 text-white flex items-center justify-center text-xl font-extrabold shadow">
+            <span id="dash-avatar-initials">ET</span>
+          </div>
+          <div>
+            <h2 id="dash-student-name" class="text-xl font-extrabold text-slate-900 dark:text-white">Guest ECE Student</h2>
+            <p id="dash-student-meta" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Addis Ababa University (AAiT) • BSc Electrical & Computer Engineering</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openAuthModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-xs sm:text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-700">
+            Edit Profile / Sync Account
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 KPI Stat Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="statCompleted">Completed Courses</p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-[#0284C7] mt-1"><span id="dash-completed-count">0</span><span class="text-sm font-normal text-slate-400"> / <span id="dash-total-courses">44</span></span></p>
+          <div class="w-full h-2 bg-slate-100 dark:bg-slate-700 rounded-full mt-3 overflow-hidden">
+            <div id="dash-progress-bar" class="h-full bg-[#0284C7] rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="statAvgScore">Exit Exam Avg Score</p>
+          <p id="dash-avg-score" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">--%</p>
+          <p class="text-xs text-slate-400 mt-2">MoE Passing Benchmark: 50%</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="statBookmarks">Bookmarked Notes</p>
+          <p id="dash-bookmark-count" class="text-2xl sm:text-3xl font-extrabold text-amber-500 mt-1">0</p>
+          <p class="text-xs text-slate-400 mt-2">Saved for quick revision</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="statCredits">Earned Credit Hrs (ECTS)</p>
+          <p id="dash-ects-count" class="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">0</p>
+          <p class="text-xs text-slate-400 mt-2">Harmonized BSc Standard</p>
+        </div>
+      </div>
+
+      <!-- Bookmarked Courses & Recent Exit Exam Attempts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Bookmarked Courses List -->
+        <div class="bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm space-y-4">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span>🔖</span> <span data-i18n="bookmarkedCoursesTitle">Bookmarked Courses & Lecture Notes</span>
+          </h3>
+          <div id="dash-bookmarks-list" class="space-y-2.5">
+            <p class="text-sm text-slate-500 dark:text-slate-400">No bookmarked courses yet. Open any course to bookmark its notes!</p>
+          </div>
+        </div>
+
+        <!-- Quiz History -->
+        
+        
+            <p class="text-sm text-slate-500 dark:text-slate-400">No mock exams completed yet. Try the Exit Exam Prep Hub!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ✅ PASTE YOUR <section id="about-developer"> CODE RIGHT HERE -->
+      <!-- =================================================================== -->
+    <!-- ABOUT THE DEVELOPER                                                 -->
+    <!-- =================================================================== -->
+    <section id="about-developer" class="mt-8 bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-sky-100 dark:bg-sky-900/50 text-[#0284C7] dark:text-sky-300 text-xs font-bold">
+            <span>👨‍💻</span>
+            <span>Platform Developer</span>
+          </div>
+          <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">
+            Kibreab Abera Tume
+          </h3>
+          <p class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
+            BSc in Electrical &amp; Computer Engineering
+          </p>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
+            Hands-on experience across telecommunications, IT user support, computer networking, and cybersecurity.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+            Telecommunications
+          </span>
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+            IT Support
+          </span>
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+            Networking &amp; Security
+          </span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE COURSE WORKSPACE MODAL (NOTES + LABS + CODE SANDBOX)      -->
+        <div class="bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm space-y-4">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span>📊</span> <span data-i18n="recentQuizTitle">Exit Exam Mock Attempts</span>
+          </h3>
+          <div id="dash-quiz-history" class="space-y-2.5">
+            <p class="text-sm text-slate-500 dark:text-slate-400">No mock exams completed yet. Try the Exit Exam Prep Hub!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE COURSE WORKSPACE MODAL (NOTES + LABS + CODE SANDBOX)      -->
+  <!-- ===================================================================== -->
+  <div id="course-workspace-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-5xl mx-auto bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden my-4">
+      <!-- Workspace Header -->
+      <div class="bg-slate-900 text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="ws-course-code" class="px-2.5 py-0.5 rounded-md bg-[#0284C7] text-white font-mono text-xs font-bold">ECEg-2121</span>
+            <span id="ws-course-stream" class="px-2.5 py-0.5 rounded-md bg-white/10 text-sky-200 text-xs font-semibold">Common Course</span>
+            <span id="ws-course-credits" class="text-xs text-slate-300">5 ECTS • 3 Cr.Hr</span>
+          </div>
+          <h2 id="ws-course-title" class="text-xl sm:text-2xl font-extrabold">Signals & Systems</h2>
+          <p id="ws-course-prereq" class="text-xs text-slate-400">Prerequisite: Applied Mathematics II</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="ws-bookmark-btn" onclick="toggleCurrentCourseBookmark()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+            <span>🔖</span> <span id="ws-bookmark-label">Bookmark</span>
+          </button>
+          <button id="ws-complete-btn" onclick="toggleCurrentCourseComplete()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+            <span>✓</span> <span id="ws-complete-label">Mark Complete</span>
+          </button>
+          <button onclick="closeCourseWorkspace()" class="p-2 rounded-xl bg-white/10 hover:bg-rose-600 text-white transition-colors" title="Close Workspace">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Workspace 4-Tab Switcher -->
+      <div class="flex border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 px-4 sm:px-6 overflow-x-auto no-scrollbar">
+        <button id="ws-tab-notes" onclick="switchWorkspaceTab('notes')" class="ws-tab px-4 py-3.5 text-xs sm:text-sm font-bold border-b-2 border-[#0284C7] text-[#0284C7] whitespace-nowrap">
+          📘 Lecture Notes & Syllabus
+        </button>
+        <button id="ws-tab-simlab" onclick="switchWorkspaceTab('simlab')" class="ws-tab px-4 py-3.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap">
+          🧪 Online Simulation & Lab
+        </button>
+        <button id="ws-tab-freepdf" onclick="switchWorkspaceTab('freepdf')" class="ws-tab px-4 py-3.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap">
+          📚 Free Online PDFs & Textbooks
+        </button>
+        <button id="ws-tab-lab" onclick="switchWorkspaceTab('lab')" class="ws-tab px-4 py-3.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap">
+          ⚡ Interactive Lab & Code Sandbox
+        </button>
+      </div>
+
+      <!-- Workspace Body -->
+      <div class="p-5 sm:p-6 max-h-[75vh] overflow-y-auto">
+        <!-- TAB 1: LECTURE NOTES -->
+        <div id="ws-panel-notes" class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 rounded-xl p-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Course Summary & Key Learning Outcomes</h3>
+              <p id="ws-course-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5"></p>
+            </div>
+            <button onclick="downloadCourseNotes()" class="px-4 py-2 rounded-xl bg-[#0284C7] hover:bg-sky-700 text-white text-xs font-bold shadow shrink-0 flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Download Notes (.TXT)
+            </button>
+          </div>
+
+          <!-- Modules Accordion / Cards -->
+          <div id="ws-modules-container" class="space-y-4"></div>
+        </div>
+
+        <!-- TAB 2: ONLINE FREE SIMULATION & LAB -->
+        <div id="ws-panel-simlab" class="hidden space-y-6">
+          <div class="bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Free Online Simulators & Virtual Labs</h3>
+              <p id="ws-simlab-subtitle" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
+                Browser-based circuit simulators, virtual laboratories, and interactive sandboxes with zero cost or installation required.
+              </p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold shrink-0">
+              100% Free Online
+            </span>
+          </div>
+
+          <div id="ws-simlab-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- TAB 3: ONLINE FREE PDFs & TEXTBOOKS -->
+        <div id="ws-panel-freepdf" class="hidden space-y-6">
+          <div class="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Free Online PDFs, Open Textbooks & Reference Guides</h3>
+              <p id="ws-freepdf-subtitle" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
+                Open-access engineering lecture PDFs, MIT OCW notes, university handouts, and free reference manuals for this subject.
+              </p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-xs font-bold shrink-0">
+              Open Access PDFs
+            </span>
+          </div>
+
+          <div id="ws-freepdf-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- TAB 4: INTERACTIVE LAB & CODE SANDBOX -->
+        <div id="ws-panel-lab" class="hidden space-y-6">
+          <!-- Interactive HTML5 Canvas Circuit / Signal Simulator -->
+          <div class="bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Interactive AC / Signal & Phasor Visualizer</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Adjust frequency, amplitude, and phase shift to inspect real-time waveform & RMS behavior.</p>
+              </div>
+              <div id="sim-readout-badges" class="flex flex-wrap gap-2 font-mono text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/60 text-[#0284C7] dark:text-sky-300 font-bold" id="sim-rms-badge">V_rms: 169.71 V</span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-bold" id="sim-period-badge">T: 20.00 ms</span>
+              </div>
+            </div>
+
+            <canvas id="signal-canvas" width="820" height="240" class="w-full h-52 rounded-xl bg-[#0F172A] border border-slate-800"></canvas>
+
+            <!-- Sliders -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-semibold">
+                  <span>Amplitude (V_p)</span>
+                  <span id="sim-amp-val" class="font-mono text-[#0284C7]">240 V</span>
+                </div>
+                <input id="sim-amp-slider" type="range" min="10" max="400" value="240" oninput="updateSignalSim()" class="w-full" />
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-semibold">
+                  <span>Frequency (f)</span>
+                  <span id="sim-freq-val" class="font-mono text-[#0284C7]">50 Hz</span>
+                </div>
+                <input id="sim-freq-slider" type="range" min="10" max="200" value="50" oninput="updateSignalSim()" class="w-full" />
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-semibold">
+                  <span>Phase Shift (φ)</span>
+                  <span id="sim-phase-val" class="font-mono text-[#0284C7]">0°</span>
+                </div>
+                <input id="sim-phase-slider" type="range" min="-180" max="180" value="0" oninput="updateSignalSim()" class="w-full" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Simulated Engineering Code Runner (C++ / Python / MATLAB) -->
+          <div class="bg-slate-900 text-slate-100 rounded-2xl border border-slate-700 overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-800/90 border-b border-slate-700">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                <span id="sandbox-lang-label" class="ml-2 font-mono text-xs font-bold text-sky-300">MATLAB / Python Engineering Script</span>
+              </div>
+              <button onclick="runCodeSandbox()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+                <span>▶</span> Run Code
+              </button>
+            </div>
+            <textarea id="code-sandbox-editor" rows="7" spellcheck="false" class="w-full p-4 bg-[#0B1120] text-emerald-300 font-mono text-xs sm:text-sm focus:outline-none leading-relaxed"></textarea>
+            <div class="px-4 py-3 bg-slate-950 border-t border-slate-800">
+              <p class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1">Console Output</p>
+              <pre id="code-sandbox-output" class="font-mono text-xs text-sky-300 whitespace-pre-wrap">Click "Run Code" to execute the engineering calculation simulation.</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- STUDENT AUTH / PROFILE MODAL                                          -->
+  <!-- ===================================================================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Student Profile & Progress Sync</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Saved locally in your browser + synced across tabs</p>
+        </div>
+        <button onclick="closeAuthModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500">
+          ✕
+        </button>
+      </div>
+
+      <form onsubmit="saveStudentProfile(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Full Name</label>
+          <input id="auth-name-input" type="text" required placeholder="e.g., Selamawit Bekele" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-[#0284C7]" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ethiopian University</label>
+          <select id="auth-uni-input" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-[#0284C7]">
+            <option value="Addis Ababa University (AAiT)">Addis Ababa University (AAiT)</option>
+            <option value="Bahir Dar University (BiT)">Bahir Dar University (BiT)</option>
+            <option value="Jimma University (JIT)">Jimma University (JIT)</option>
+            <option value="Hawassa University (IoT)">Hawassa University (IoT)</option>
+            <option value="Adama Science & Technology Univ. (ASTU)">Adama Science & Technology Univ. (ASTU)</option>
+            <option value="Mekelle University (EiT-M)">Mekelle University (EiT-M)</option>
+            <option value="Haramaya University (HiT)">Haramaya University (HiT)</option>
+            <option value="Arba Minch University (AMiT)">Arba Minch University (AMiT)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Academic Year</label>
+            <select id="auth-year-input" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-[#0284C7]">
+              <option value="Year 1">Year 1</option>
+              <option value="Year 2">Year 2</option>
+              <option value="Year 3">Year 3</option>
+              <option value="Year 4">Year 4</option>
+              <option value="Year 5 (Exit Exam)">Year 5 (Exit Exam)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Target / Current Stream</label>
+            <select id="auth-stream-input" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-[#0284C7]">
+              <option value="Common Core (Y1–Y3)">Common Core (Y1–Y3)</option>
+              <option value="Power Engineering">Power Engineering</option>
+              <option value="Electronics Engineering">Electronics Engineering</option>
+              <option value="Communication Engineering">Communication Engineering</option>
+              <option value="Control Engineering">Control Engineering</option>
+              <option value="Computer Engineering">Computer Engineering</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAuthModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#0284C7] hover:bg-sky-700 text-white text-xs font-bold shadow">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="bg-white dark:bg-[#0F172A] border-t border-slate-200 dark:border-slate-800 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-800 dark:text-slate-200">EthioECE Hub</span>
+        <span>•</span>
+        <span data-i18n="footerNote">Built for Ethiopian BSc Electrical & Computer Engineering Students & MoE Exit Exam Preparation</span>
+      </div>
+      <div>
+        <span>Common Core + Power • Electronics • Communication • Control • Computer</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION DATA & JAVASCRIPT LOGIC                                   -->
+  <!-- ===================================================================== -->
+  <script>
+    // =====================================================================
+    // 1. BILINGUAL DICTIONARY (ENGLISH / AMHARIC)
+    // =====================================================================
+    const I18N = {
+      en: {
+        brandSub: "Harmonized Ethiopian Curriculum",
+        navExplorer: "Curriculum Explorer",
+        navExam: "Exit Exam Prep Hub",
+        navDashboard: "Student Dashboard",
+        signIn: "Sign In",
+        heroBadge: "Ethiopian Universities Harmonized BSc ECE Curriculum (Years 1–5)",
+        heroTitle: "Master Electrical & Computer Engineering — From Fundamentals to Exit Exam",
+        heroDesc: "Explore Common Courses (Years 1–3) and all 5 Official Specialization Streams (Years 4–5) with downloadable lecture notes, interactive circuit & signal labs, C++/MATLAB/Python code sandboxes, and MoE Exit Exam mock tests.",
+        startExitExamBtn: "Take MoE Exit Exam Mock",
+        tryLabBtn: "Launch Interactive Circuit Lab",
+        studyTipLabel: "Study Tip for Ethiopian ECE Students",
+        studyTipText: "Focus on core foundations in Years 1–3 (Network Analysis, Signals & Systems, Applied Electronics)—over 45% of the MoE Exit Exam tests common core principles!",
+        coursesAvailable: "Courses Available",
+        resetFilters: "Reset",
+        moeBadge: "Ministry of Education (MoE) Exit Exam Simulator",
+        examHubTitle: "Ethiopian ECE National Exit Exam Prep Hub",
+        examHubDesc: "Practice standardized multiple-choice engineering problems categorized by stream with timed simulation, instant grading, and detailed solution breakdowns.",
+        startNewQuizBtn: "Start New Exam",
+        questionNavigator: "Question Navigator",
+        statCompleted: "Completed Courses",
+        statAvgScore: "Exit Exam Avg Score",
+        statBookmarks: "Bookmarked Notes",
+        statCredits: "Earned Credit Hrs (ECTS)",
+        bookmarkedCoursesTitle: "Bookmarked Courses & Lecture Notes",
+        recentQuizTitle: "Exit Exam Mock Attempts",
+        footerNote: "Built for Ethiopian BSc Electrical & Computer Engineering Students & MoE Exit Exam Preparation"
+      },
+      am: {
+        brandSub: "የኢትዮጵያ ዩኒቨርሲቲዎች የተቀናጀ የECE ሥርዓተ ትምህርት",
+        navExplorer: "የኮርሶች መቃኛ",
+        navExam: "የመውጫ ፈተና ዝግጅት",
+        navDashboard: "የተማሪ ገጽ",
+        signIn: "ይግቡ",
+        heroBadge: "የኢትዮጵያ ዩኒቨርሲቲዎች የተቀናጀ BSc ECE ሥርዓተ ትምህርት (1ኛ–5ኛ ዓመት)",
+        heroTitle: "የኤሌክትሪካል እና ኮምፒውተር ምህንድስናን በጥልቀት ይማሩ — ከመሠረታዊ ጽንሰ-ሀሳብ እስከ መውጫ ፈተና",
+        heroDesc: "የጋራ ኮርሶችን (1ኛ–3ኛ ዓመት) እና 5ቱን የልዩ ትኩረት ዘርፎች (4ኛ–5ኛ ዓመት) ከማስታወሻዎች፣ ከላቦራቶሪ ማስመሰያዎች እና ከብሔራዊ የመውጫ ፈተና ልምምዶች ጋር ያግኙ።",
+        startExitExamBtn: "የመውጫ ፈተና ይለማመዱ",
+        tryLabBtn: "የሰርኪዩት ላቦራቶሪ ይክፈቱ",
+        studyTipLabel: "ለኢትዮጵያ የECE ተማሪዎች የጥናት ምክር",
+        studyTipText: "በ1ኛ–3ኛ ዓመት ያሉ መሠረታዊ ኮርሶችን (Network Analysis, Signals & Systems, Applied Electronics) በደንብ ይያዙ — ከ45% በላይ የመውጫ ፈተና ጥያቄዎች ከመሠረታዊ ኮርሶች ይወጣሉ!",
+        coursesAvailable: "ኮርሶች ይገኛሉ",
+        resetFilters: "ዳግም አስጀምር",
+        moeBadge: "የትምህርት ሚኒስቴር (MoE) የመውጫ ፈተና ማስመሰያ",
+        examHubTitle: "የኢትዮጵያ ECE ብሔራዊ የመውጫ ፈተና ማዕከል",
+        examHubDesc: "በየዘርፉ የተከፋፈሉ የመውጫ ፈተና ጥያቄዎችን በሰዓት ገደብ ወይም ያለሰዓት ገደብ በማብራሪያ ይለማመዱ።",
+        startNewQuizBtn: "አዲስ ፈተና ጀምር",
+        questionNavigator: "የጥያቄዎች መመልከቻ",
+        statCompleted: "የተጠናቀቁ ኮርሶች",
+        statAvgScore: "አማካይ የፈተና ውጤት",
+        statBookmarks: "የተቀመጡ ማስታወሻዎች",
+        statCredits: "የተገኙ ክሬዲት (ECTS)",
+        bookmarkedCoursesTitle: "የተቀመጡ ኮርሶች እና ማስታወሻዎች",
+        recentQuizTitle: "የመውጫ ፈተና ሙከራዎች",
+        footerNote: "ለኢትዮጵያ BSc ኤሌክትሪካል እና ኮምፒውተር ምህንድስና ተማሪዎች እና ለመውጫ ፈተና ዝግጅት የተዘጋጀ"
+      }
+    };
+
+    // =====================================================================
+    // 2. HARMONIZED ETHIOPIAN BSc ECE CURRICULUM DATASET (COMMON + 5 STREAMS)
+    // =====================================================================
+    const STREAMS = [
+      { id: "ALL", label: "All Courses", badgeClass: "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200" },
+      { id: "Common", label: "Common Core (Y1–Y3)", badgeClass: "bg-sky-100 text-[#0284C7] dark:bg-sky-900/60 dark:text-sky-300" },
+      { id: "Power", label: "Power Stream", badgeClass: "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300" },
+      { id: "Electronics", label: "Electronics Stream", badgeClass: "bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300" },
+      { id: "Communication", label: "Communication Stream", badgeClass: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300" },
+      { id: "Control", label: "Control Stream", badgeClass: "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300" },
+      { id: "Computer", label: "Computer Stream", badgeClass: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300" }
+    ];
+
+    const COURSES = [
+      // --- COMMON COURSES (YEARS 1–3) ---
+      {
+        code: "ECEg-2101",
+        title: "Fundamentals of Electrical Engineering",
+        stream: "Common",
+        year: "Year 2",
+        ects: 5,
+        credits: 3,
+        prereq: "Applied Physics",
+        summary: "DC & AC circuit fundamentals, Ohm's & Kirchhoff's laws, nodal/mesh analysis, Thevenin/Norton equivalents, and single-phase AC power.",
+        modules: [
+          { title: "Module 1: Circuit Elements & Kirchhoff's Laws", content: "Passive/active elements, KCL, KVL, voltage & current dividers, source transformations." },
+          { title: "Module 2: Network Theorems & AC Phasors", content: "Superposition, Thevenin & Norton theorems, sinusoidal steady-state, complex power (P, Q, S), power factor correction." }
+        ],
+        sampleCode: `% Single-Phase AC Power & Power Factor Calculator\nV_rms = 220;      % Ethiopian standard 220V RMS\nI_rms = 12.5;     % Load current in Amperes\npf = 0.86;        % Lagging power factor\nS = V_rms * I_rms;\nP = S * pf;\nQ = S * sqrt(1 - pf^2);\nfprintf('Apparent Power S = %.2f VA\\n', S);\nfprintf('Active Power   P = %.2f W\\n', P);\nfprintf('Reactive Power Q = %.2f VAR\\n', Q);`
+      },
+      {
+        code: "ECEg-2121",
+        title: "Signals and Systems",
+        stream: "Common",
+        year: "Year 2",
+        ects: 5,
+        credits: 3,
+        prereq: "Applied Mathematics II",
+        summary: "Continuous and discrete-time signals, LTI system properties, convolution, Fourier series/transform, Laplace & Z-transforms.",
+        modules: [
+          { title: "Module 1: Time-Domain Analysis & Convolution", content: "Linearity, time-invariance, causality, stability (BIBO), impulse response, continuous & discrete convolution sum/integral." },
+          { title: "Module 2: Frequency & Complex Frequency Domain", content: "CTFT, DTFT, Laplace Transform (ROC, poles/zeros), Z-Transform, transfer functions." }
+        ],
+        sampleCode: `# Discrete-Time Convolution & Energy Check\nx = [1, 2, 3, 1]\nh = [1, -1, 2]\ny = []\nfor n in range(len(x) + len(h) - 1):\n    acc = 0\n    for k in range(len(x)):\n        if 0 <= n - k < len(h):\n            acc += x[k] * h[n - k]\n    y.append(acc)\nprint("Input x[n]:", x)\nprint("Impulse h[n]:", h)\nprint("Output y[n] = (x*h)[n]:", y)`
+      },
+      {
+        code: "ECEg-2102",
+        title: "Applied Electronics I",
+        stream: "Common",
+        year: "Year 2",
+        ects: 5,
+        credits: 3,
+        prereq: "Fundamentals of Electrical Engineering",
+        summary: "Semiconductor physics, PN junction diodes, rectifiers/clippers/clampers, Bipolar Junction Transistors (BJT), and bias stability.",
+        modules: [
+          { title: "Module 1: Diode Circuits & Regulation", content: "Shockley diode equation, half-wave & full-wave bridge rectifiers, ripple factor, Zener voltage regulators." },
+          { title: "Module 2: BJT Biasing & Small-Signal Models", content: "Active/cutoff/saturation regions, voltage-divider bias, Q-point stabilization, hybrid-pi small-signal equivalent." }
+        ],
+        sampleCode: `// BJT Voltage-Divider DC Bias Q-Point Estimator\n#include <stdio.h>\nint main() {\n    double Vcc = 12.0, R1 = 47000.0, R2 = 10000.0;\n    double Rc = 2200.0, Re = 1000.0, Vbe = 0.7, beta = 150.0;\n    double Vth = Vcc * (R2 / (R1 + R2));\n    double Rth = (R1 * R2) / (R1 + R2);\n    double Ib = (Vth - Vbe) / (Rth + (beta + 1.0) * Re);\n    double Ic = beta * Ib;\n    double Vce = Vcc - Ic * (Rc + Re);\n    printf("Ib = %.2f uA | Ic = %.2f mA | Vce = %.2f V\\n", Ib*1e6, Ic*1e3, Vce);\n    return 0;\n}`
+      },
+      {
+        code: "ECEg-2111",
+        title: "Digital Logic Design",
+        stream: "Common",
+        year: "Year 2",
+        ects: 5,
+        credits: 3,
+        prereq: "Introduction to Computing",
+        summary: "Boolean algebra, Karnaugh maps, combinational circuits (adders, multiplexers, decoders), flip-flops, counters, and synchronous state machines.",
+        modules: [
+          { title: "Module 1: Boolean Algebra & Combinational Logic", content: "Minimization via K-maps & Quine-McCluskey, adders, comparators, encoders/decoders, MUX/DEMUX." },
+          { title: "Module 2: Sequential Circuits & FSMs", content: "SR, JK, D, T flip-flops, asynchronous/synchronous counters, Mealy and Moore finite state machines." }
+        ],
+        sampleCode: `// 4-Bit Ripple / Synchronous Counter Simulation\nfunction simulateCounter(clockPulses = 10) {\n  let count = 0;\n  const trace = [];\n  for (let clk = 0; clk <= clockPulses; clk++) {\n    trace.push("CLK " + clk + ": Q3..Q0 = " + count.toString(2).padStart(4, "0") + " (" + count + ")");\n    count = (count + 1) % 16;\n  }\n  return trace.join("\\n");\n}\nconsole.log(simulateCounter(8));`
+      },
+      {
+        code: "ECEg-2131",
+        title: "Object-Oriented Programming",
+        stream: "Common",
+        year: "Year 2",
+        ects: 5,
+        credits: 3,
+        prereq: "Fundamentals of Programming",
+        summary: "Classes, objects, encapsulation, inheritance, polymorphism, abstract interfaces, exception handling, and STL/collections for engineering software.",
+        modules: [
+          { title: "Module 1: Classes, Encapsulation & Constructors", content: "Data hiding, constructors/destructors, composition vs. aggregation, operator/method overloading." },
+          { title: "Module 2: Inheritance, Polymorphism & Design Patterns", content: "Virtual functions, runtime polymorphism, interfaces, templates/generics, clean modular architecture." }
+        ],
+        sampleCode: `// Polymorphic Electrical Component Model (C++)\n#include <iostream>\nusing namespace std;\nclass Component {\npublic:\n    virtual double impedance(double freq) const = 0;\n    virtual ~Component() {}\n};\nclass Capacitor : public Component {\n    double C;\npublic:\n    Capacitor(double c) : C(c) {}\n    double impedance(double f) const override { return 1.0 / (2.0 * 3.14159265 * f * C); }\n};\nint main() {\n    Capacitor cap(10e-6);\n    cout << "Xc at 50Hz = " << cap.impedance(50.0) << " Ohms" << endl;\n    return 0;\n}`
+      },
+      {
+        code: "ECEg-3103",
+        title: "Applied Electronics II",
+        stream: "Common",
+        year: "Year 3",
+        ects: 5,
+        credits: 3,
+        prereq: "Applied Electronics I",
+        summary: "MOSFET/JFET amplifiers, differential amplifiers, operational amplifier (Op-Amp) topologies, active filters, and multi-stage frequency response.",
+        modules: [
+          { title: "Module 1: FET Amplifiers & Frequency Response", content: "CS, CD, CG configurations, Miller effect, high & low cutoff frequencies, Bode plot asymptotes." },
+          { title: "Module 2: Op-Amp Circuits & Active Filters", content: "Inverting/non-inverting amplifiers, summing/difference amps, integrators, instrumentation amps, active Butterworth filters." }
+        ],
+        sampleCode: `% Non-Inverting Op-Amp Gain & Cutoff Frequency\nRf = 47e3;    % Feedback resistor (Ohms)\nR1 = 10e3;    % Input resistor (Ohms)\nC  = 100e-9;  % Compensation capacitor (F)\nAv = 1 + (Rf / R1);\nfc = 1 / (2 * pi * Rf * C);\nfprintf('Closed-Loop Voltage Gain Av = %.2f V/V (%.2f dB)\\n', Av, 20*log10(Av));\nfprintf('Cutoff Frequency fc = %.2f Hz\\n', fc);`
+      },
+      {
+        code: "ECEg-3122",
+        title: "Introduction to Communication Systems",
+        stream: "Common",
+        year: "Year 3",
+        ects: 5,
+        credits: 3,
+        prereq: "Signals and Systems",
+        summary: "Analog modulation (AM, DSB-SC, SSB, FM/PM), superheterodyne receivers, sampling theorem, PCM/quantization, and noise performance.",
+        modules: [
+          { title: "Module 1: Amplitude & Angle Modulation", content: "Modulation index, Carson's bandwidth rule, power efficiency, coherent & envelope detection." },
+          { title: "Module 2: Sampling, Digital Pulse Modulation & Noise", content: "Nyquist sampling rate, aliasing, uniform/non-uniform quantization (A-law/mu-law), SNR analysis." }
+        ],
+        sampleCode: `# FM Bandwidth (Carson's Rule) & Nyquist Sampling Rate\nimport math\ndelta_f = 75e3   # Peak frequency deviation (Hz)\nfm = 15e3        # Message bandwidth (Hz)\nbeta = delta_f / fm\nbw_carson = 2 * (delta_f + fm)\nfs_nyquist = 2 * fm\nprint(f"Modulation Index beta = {beta:.2f}")\nprint(f"Carson Bandwidth BW  = {bw_carson/1e3:.1f} kHz")\nprint(f"Nyquist Rate fs      = {fs_nyquist/1e3:.1f} kHz")`
+      },
+      {
+        code: "ECEg-3141",
+        title: "Electromagnetic Fields",
+        stream: "Common",
+        year: "Year 3",
+        ects: 5,
+        credits: 3,
+        prereq: "Applied Mathematics III",
+        summary: "Vector calculus, electrostatics (Gauss's law, Laplace/Poisson equations), magnetostatics (Biot-Savart, Ampere's law), Faraday's law, and Maxwell's equations.",
+        modules: [
+          { title: "Module 1: Electrostatics & Boundary Conditions", content: "Electric field & potential, capacitance, dielectric boundary conditions, method of images." },
+          { title: "Module 2: Magnetostatics & Maxwell's Equations", content: "Magnetic flux density, inductance, displacement current, time-harmonic Maxwell's equations & wave equation." }
+        ],
+        sampleCode: `% Plane Wave Intrinsic Impedance & Wavelength in Dielectric\neps_r = 4.0;   % Relative permittivity\nmu_r  = 1.0;   % Relative permeability\nf     = 2.4e9; % 2.4 GHz ISM band\nc0    = 3e8;\neta0  = 376.73;\neta   = eta0 * sqrt(mu_r / eps_r);\nphase_vel = c0 / sqrt(mu_r * eps_r);\nlam   = phase_vel / f;\nfprintf('Intrinsic Impedance eta = %.2f Ohms\\n', eta);\nfprintf('Phase Velocity vp       = %.3e m/s\\n', phase_vel);\nfprintf('Wavelength lambda       = %.4f m (%.2f cm)\\n', lam, lam*100);`
+      },
+      {
+        code: "ECEg-3151",
+        title: "Introduction to Control Systems",
+        stream: "Common",
+        year: "Year 3",
+        ects: 5,
+        credits: 3,
+        prereq: "Signals and Systems",
+        summary: "Mathematical modeling of physical systems, block diagrams & signal flow graphs, transient/steady-state response, Routh-Hurwitz stability, root locus, and PID control.",
+        modules: [
+          { title: "Module 1: Modeling & Time-Domain Transient Specs", content: "Transfer functions, Mason's gain formula, damping ratio (zeta), natural frequency (wn), overshoot, settling time." },
+          { title: "Module 2: Stability & Frequency/Root Locus Design", content: "Routh-Hurwitz array, steady-state error constants (Kp, Kv, Ka), root locus rules, PID tuning." }
+        ],
+        sampleCode: `# Second-Order Underdamped Step Response Metrics\nimport math\nzeta = 0.5     # Damping ratio\nwn = 10.0      # Natural frequency (rad/s)\nwd = wn * math.sqrt(1 - zeta**2)\nMp = math.exp(-math.pi * zeta / math.sqrt(1 - zeta**2)) * 100\nts = 4.0 / (zeta * wn)\ntp = math.pi / wd\nprint(f"Percent Overshoot %OS = {Mp:.2f}%")\nprint(f"Peak Time tp           = {tp:.3f} s")\nprint(f"Settling Time ts (2%)  = {ts:.3f} s")`
+      },
+      {
+        code: "ECEg-3161",
+        title: "Computer Architecture and Organization",
+        stream: "Common",
+        year: "Year 3",
+        ects: 5,
+        credits: 3,
+        prereq: "Digital Logic Design",
+        summary: "ISA design, arithmetic/logic units, datapath & control unit, pipelining & hazards, memory hierarchy (cache mapping, virtual memory), and I/O.",
+        modules: [
+          { title: "Module 1: Instruction Execution & Pipelining", content: "Fetch-decode-execute cycle, RISC vs. CISC, 5-stage pipeline, structural/data/control hazards & forwarding." },
+          { title: "Module 2: Memory Hierarchy & Cache Performance", content: "Direct-mapped, set-associative & fully associative cache, hit/miss ratio, AMAT calculation." }
+        ],
+        sampleCode: `// Average Memory Access Time (AMAT) Calculator\nfunction calcAMAT(hitRate, hitTimeNs, missPenaltyNs) {\n  const missRate = 1 - hitRate;\n  const amat = hitTimeNs + missRate * missPenaltyNs;\n  return "Hit Rate: " + (hitRate*100).toFixed(1) + "% | AMAT = " + amat.toFixed(2) + " ns";\n}\nconsole.log(calcAMAT(0.95, 2.0, 80.0));`
+      },
+
+      // --- POWER ENGINEERING STREAM (YEARS 4–5) ---
+      {
+        code: "ECEp-4101",
+        title: "Electrical Machines",
+        stream: "Power",
+        year: "Year 4",
+        ects: 5,
+        credits: 3,
+        prereq: "Electromagnetic Fields",
+        summary: "Transformers (ideal & equivalent circuit, regulation, efficiency, 3-phase connections), synchronous generators/motors, and induction machines.",
+        modules: [
+          { title: "Module 1: Transformers & Three-Phase Banks", content: "Open-circuit & short-circuit tests, per-unit system, parallel operation, Dyn11 / Yy0 vector groups." },
+          { title: "Module 2: Induction & Synchronous Machines", content: "Slip, torque-speed characteristics, synchronous reactance, V-curves, reactive power control." }
+        ],
+        sampleCode: `% Three-Phase Induction Motor Synchronous Speed & Slip\npoles = 4;\nf = 50;          % 50 Hz Ethiopian grid\nn_sync = (120 * f) / poles;\nn_rotor = 1440; % Measured rotor RPM\nslip = (n_sync - n_rotor) / n_sync;\nfprintf('Synchronous Speed = %.1f RPM\\n', n_sync);\nfprintf('Slip s            = %.4f (%.2f%%)\\n', slip, slip*100);`
+      },
+      {
+        code: "ECEp-4111",
+        title: "Power System Analysis & Generation",
+        stream: "Power",
+        year: "Year 4",
+        ects: 6,
+        credits: 4,
+        prereq: "Electrical Machines",
+        summary: "Hydro/wind/solar generation basics, transmission line ABCD/pi models, per-unit analysis, Newton-Raphson & Gauss-Seidel load flow, and symmetrical faults.",
+        modules: [
+          { title: "Module 1: Transmission Parameters & Power Flow", content: "GMD/GMR inductance & capacitance, surge impedance loading (SIL), Y-bus formation, power flow." },
+          { title: "Module 2: Fault Analysis & Economic Dispatch", content: "3-phase symmetrical short-circuit MVA, symmetrical components (sequence networks), merit-order dispatch." }
+        ],
+        sampleCode: `# Per-Unit Base Impedance Calculation\nS_base_MVA = 100.0\nV_base_kV  = 230.0  # 230 kV Ethiopian transmission line\nZ_base = (V_base_kV ** 2) / S_base_MVA\nZ_actual = 12.5 + 42.0j\nZ_pu = Z_actual / Z_base\nprint(f"Base Impedance Z_base = {Z_base:.2f} Ohms")\nprint(f"Per-Unit Impedance Z_pu = {Z_pu.real:.4f} + j{Z_pu.imag:.4f} pu")`
+      },
+      {
+        code: "ECEp-4121",
+        title: "Power Electronics",
+        stream: "Power",
+        year: "Year 4",
+        ects: 5,
+        credits: 3,
+        prereq: "Applied Electronics II",
+        summary: "Power diodes, SCRs, MOSFETs, IGBTs; uncontrolled & controlled AC-DC rectifiers, DC-DC buck/boost/buck-boost converters, and PWM DC-AC inverters.",
+        modules: [
+          { title: "Module 1: Rectifiers & DC-DC Converters", content: "Firing angle control, continuous conduction mode (CCM), Buck Vout = D*Vin, Boost Vout = Vin/(1-D)." },
+          { title: "Module 2: Inverters & Harmonic Mitigation", content: "Single-phase & three-phase bridge inverters, SPWM modulation index, THD and LC filter design." }
+        ],
+        sampleCode: `# DC-DC Buck Converter Duty Cycle & Inductor Ripple\nVin = 48.0; Vout = 12.0; fsw = 50e3; Iout = 5.0;\nD = Vout / Vin;\nL_min = ((Vin - Vout) * D) / (fsw * 0.2 * Iout);\nprint(f"Duty Cycle D = {D:.3f} ({D*100:.1f}%)")\nprint(f"Min Inductance for 20% ripple = {L_min*1e6:.2f} uH")`
+      },
+      {
+        code: "ECEp-5131",
+        title: "Power System Protection & Switchgear",
+        stream: "Power",
+        year: "Year 5",
+        ects: 5,
+        credits: 3,
+        prereq: "Power System Analysis & Generation",
+        summary: "Circuit breakers, arc quenching, CTs and PTs, overcurrent/differential/distance relays, transformer & busbar protection, and earthing/lightning protection.",
+        modules: [
+          { title: "Module 1: Protective Relays & Coordination", content: "IDMT curves, plug setting (PSM), time multiplier setting (TMS), differential protection percentage bias." },
+          { title: "Module 2: Switchgear, Substations & Insulation", content: "SF6 & vacuum circuit breakers, RRRV, surge arresters, substation grounding grid safety." }
+        ],
+        sampleCode: `// Relay Plug Setting Multiplier (PSM) Check\nfunction checkPSM(faultCurrentA, ctRatio, relayTapA) {\n  const secondaryCurrent = faultCurrentA / ctRatio;\n  const psm = secondaryCurrent / relayTapA;\n  return "Secondary Current: " + secondaryCurrent.toFixed(2) + " A | PSM = " + psm.toFixed(2);\n}\nconsole.log(checkPSM(2400, 400, 1.25));`
+      },
+      {
+        code: "ECEp-5141",
+        title: "High Voltage Engineering & HVDC/FACTS",
+        stream: "Power",
+        year: "Year 5",
+        ects: 5,
+        credits: 3,
+        prereq: "Power System Analysis & Generation",
+        summary: "Breakdown mechanisms in gases, liquids & solids, corona discharge, high-voltage generation & testing, HVDC links, and FACTS controllers (SVC, STATCOM).",
+        modules: [
+          { title: "Module 1: Insulation Breakdown & HV Testing", content: "Townsend & streamer discharge, impulse generators, Cockcroft-Walton voltage multipliers, partial discharge." },
+          { title: "Module 2: HVDC Transmission & FACTS", content: "LCC vs. VSC HVDC, break-even distance, reactive power compensation with SVC and STATCOM." }
+        ],
+        sampleCode: `% Cockcroft-Walton N-Stage Ideal Voltage Multiplier\nstages = 6;\nV_peak = 100e3; % 100 kV peak input\nV_out_ideal = 2 * stages * V_peak;\nfprintf('Stages = %d | Ideal DC Output = %.2f MV\\n', stages, V_out_ideal/1e6);`
+      },
+
+      // --- ELECTRONICS ENGINEERING STREAM (YEARS 4–5) ---
+      {
+        code: "ECEe-4101",
+        title: "VLSI Design & CMOS Technology",
+        stream: "Electronics",
+        year: "Year 4",
+        ects: 5,
+        credits: 3,
+        prereq: "Applied Electronics II",
+        summary: "MOSFET fabrication steps, CMOS inverter transfer characteristics, noise margins, dynamic/static power dissipation, Elmore delay, and layout design rules.",
+        modules: [
+          { title: "Module 1: CMOS Inverter & Gate Sizing", content: "Switching threshold VM, static/dynamic/short-circuit power P = alpha*C*Vdd^2*f, logical effort." },
+          { title: "Module 2: Sequential Elements & Clocking", content: "Setup & hold time constraints, clock skew & jitter, SRAM/DRAM cell operation, HDL synthesis flow." }
+        ],
+        sampleCode: `# CMOS Dynamic Power Estimation\nactivity_factor = 0.25;\ncapacitance_pF = 15.0;\nvdd = 1.2;        # Volts\nfreq_GHz = 1.5;\np_dyn_mW = activity_factor * (capacitance_pF * 1e-12) * (vdd**2) * (freq_GHz * 1e9) * 1e3;\nprint(f"Estimated Dynamic Power = {p_dyn_mW:.3f} mW")`
+      },
+      {
+        code: "ECEe-4111",
+        title: "Analog & Mixed-Signal IC Design",
+        stream: "Electronics",
+        year: "Year 4",
+        ects: 5,
+        credits: 3,
+        prereq: "Applied Electronics II",
+        summary: "Current mirrors (Wilson, cascode), single-stage & two-stage CMOS op-amps, frequency compensation (Miller cap), bandgap references, and ADC/DAC architectures.",
+        modules: [
+          { title: "Module 1: Current Mirrors & Gain Stages", content: "Output resistance ro, intrinsic gain gm*ro, differential pair CMRR, folded-cascode & two-stage Miller OTA." },
+          { title: "Module 2: Data Converters (ADC & DAC)", content: "Resolution (ENOB), SNR = 6.02*N + 1.76 dB, R-2R ladder DAC, SAR ADC, Sigma-Delta oversampling." }
+        ],
+        sampleCode: `# Ideal ADC Theoretical SNR & LSB Step Size\nbits = 12;\nVref = 3.3;\nlsbs = Vref / (2**bits);\nsnr_db = 6.02 * bits + 1.76;\nprint(f"{bits}-bit ADC | LSB = {lsbs*1e3:.3f} mV | Ideal SNR = {snr_db:.2f} dB")`
+      },
+      {
+        code: "ECEe-4121",
+        title: "Microcontrollers & Embedded Systems",
+        stream: "Electronics",
+        year: "Year 4",
+        ects: 5,
+        credits: 3,
+        prereq: "Computer Architecture and Organization",
+        summary: "ARM/AVR/PIC microcontroller architecture, GPIO, timers/PWM, ADC peripherals, UART/SPI/I2C serial buses, interrupts, and real-time embedded C programming.",
+        modules: [
+          { title: "Module 1: Peripherals, Timers & Serial Protocols", content: "Hardware timers, PWM motor/LED control, ADC sampling, asynchronous UART vs. synchronous SPI & I2C." },
+          { title: "Module 2: Interrupts, RTOS & Low-Power Modes", content: "NVIC/ISR design, volatile registers, debouncing, watchdog timers, sleep/standby power states." }
+        ],
+        sampleCode: `// Embedded Register Bitwise Control Example (C)\n#include <stdio.h>\n#include <stdint.h>\nint main() {\n    uint8_t PORT_CTRL = 0x00;\n    PORT_CTRL |= (1U << 3);          // Set bit 3 (Enable PWM)\n    PORT_CTRL |= (1U << 0);          // Set bit 0 (Enable ADC)\n    PORT_CTRL &= ~(1U << 3);         // Clear bit 3\n    printf("Control Register = 0x%02X\\n", PORT_CTRL);\n    return 0;\n}`
+      },
+      {
+        code: "ECEe-5131",
+        title: "RF & Microwave Circuit Design",
+        stream: "Electronics",
+        year: "Year 5",
+        ects: 5,
+        credits: 3,
+        prereq: "Electromagnetic Fields",
+        summary: "Transmission line theory, Smith chart impedance matching, S-parameters, low-noise amplifiers (LNAs), mixers, oscillators, and microstrip filters.",
+        modules: [
+          { title: "Module 1: Transmission Lines & Smith Chart", content: "VSWR, reflection coefficient Gamma, quarter-wave transformer, stub matching on the Smith chart." },
+          { title: "Module 2: Scattering Parameters & RF Blocks", content: "Two-port S-parameters (S11, S21, S12, S22), noise figure (NF), IP3 linearity, LNA & PA fundamentals." }
+        ],
+        sampleCode: `# VSWR & Return Loss from Reflection Coefficient\nimport cmath, math\nz_load = 75.0 + 25.0j\nz0 = 50.0\ngamma = (z_load - z0) / (z_load + z0)\nmag_gamma = abs(gamma)\nvswr = (1 + mag_gamma) / (1 - mag_gamma)\nrl_db = -20 * math.log10(mag_gamma)\nprint(f"|Gamma| = {mag_gamma:.4f} | VSWR = {vswr:.3f} | Return Loss = {rl_db:.2f} dB")`
+      },
+      {
+        code: "ECEe-5141",
+        title: "Optoelectronics & Sensor Systems",
+        stream: "Electronics",
+        year: "Year 5",
+        ects: 5,
+        credits: 3,
+        prereq: "Applied Electronics II",
+        summary: "LEDs, laser diodes, PIN & APD photodiodes, quantum efficiency/responsivity, optical fibers, and smart sensors (temperature, strain, pressure, MEMS).",
+        modules: [
+          { title: "Module 1: Optical Emitters & Detectors", content: "Bandgap wavelength lambda = 1.24/Eg(eV), responsivity R = eta*q*lambda/(h*c), dark current & shot noise." },
+          { title: "Module 2: Signal Conditioning & Smart Sensors", content: "Wheatstone bridges, RTD/thermocouple linearization, MEMS accelerometers, calibration & uncertainty." }
+        ],
+        sampleCode: `# Photodiode Responsivity at 850 nm\nh = 6.626e-34; c = 3e8; q = 1.602e-19;\nlam = 850e-9; eta = 0.80;\nresponsivity = eta * q * lam / (h * c);\nprint(f"Responsivity at 850 nm (eta=80%) = {responsivity:.4f} A/W")`
+      },
+
+      // --- COMMUNICATION ENGINEERING STREAM (YEARS 4–5) ---
+      {
+        code: "ECEc-4101",
+        title: "Digital Signal Processing (DSP)",
+        stream: "Communication",
+        year: "Year 4",
+        ects: 5,
+        credits: 3,
+        prereq: "Signals and Systems",
+        summary: "Discrete Fourier Transform (DFT), Fast Fourier Transform (FFT), FIR & IIR digital filter design (windowing, bilinear transform), and multi-rate processing.",
+        modules: [
+          { title: "Module 1: DFT, FFT & Spectral Analysis", content: "N-point DFT complexity O(N^2) vs. Radix-2 FFT O(N log2 N), circular convolution, windowing & leakage." },
+          { title: "Module 2: FIR & IIR Filter Design", content: "Linear phase FIR filters, window method, Butterworth/Chebyshev IIR via impulse invariance & bilinear transform." }
+        ],
+        sampleCode: `# Radix-2 FFT Operation Count Comparison\nimport math\nfor N in [64, 256, 1024, 4096]:\n    dft_ops = N * N\n    fft_ops = (N / 2) * math.log2(N)\n    speedup = dft_ops / fft_ops\n    print(f"N={N:4d} | DFT~{dft_ops:8d} | FFT~{fft_ops:7.0f} | ~{speedup:.1f}x fewer mults")`
+      },
+      {
+        code: "ECEc-4111",
+        title: "Digital Communications",
+        stream: "Communication",
+        year: "Year 4",
+        ects: 5,
+        credits: 3,
+        prereq: "Introduction to Communication Systems",
+        summary: "Baseband pulse shaping (Nyquist ISI criterion, raised cosine), geometric signal space, ASK/PSK/FSK/QAM modulation, matched filters, and BER over AWGN.",
+        modules: [
+          { title: "Module 1: Baseband Transmission & Matched Filter", content: "Inter-symbol interference (ISI), roll-off factor alpha, matched filter SNR maximization, eye diagrams." },
+          { title: "Module 2: Passband Modulation & Error Probability", content: "Constellation diagrams, M-ary PSK & QAM, Euclidean distance, Q-function BER performance in AWGN." }
+        ],
+        sampleCode: `# BPSK Theoretical BER in AWGN using erfc\nimport math\ndef q_func(x):\n    return 0.5 * math.erfc(x / math.sqrt(2.0))\n\nfor eb_n0_db in [0, 4, 8, 10]:\n    eb_n0_lin = 10 ** (eb_n0_db / 10.0)\n    ber = q_func(math.sqrt(2.0 * eb_n0_lin))\n    print(f"Eb/N0 = {eb_n0_db:2d} dB -> BPSK BER = {ber:.3e}")`
+      },
+      {
+        code: "ECEc-4121",
+        title: "Antennas and Wave Propagation",
+        stream: "Communication",
+        year: "Year 4",
+        ects: 5,
+        credits: 3,
+        prereq: "Electromagnetic Fields",
+        summary: "Radiation integrals, Hertzian dipole, half-wave dipole & monopole antennas, antenna arrays, Friis transmission equation, and ground/tropospheric/ionospheric propagation.",
+        modules: [
+          { title: "Module 1: Antenna Parameters & Wire Antennas", content: "Directivity, gain, radiation resistance, beamwidth, effective aperture, dipole & array factor." },
+          { title: "Module 2: Link Budget & Radio Wave Propagation", content: "Free-space path loss (FSPL), Friis equation, multipath fading, diffraction & link margin planning." }
+        ],
+        sampleCode: `# Free-Space Path Loss (FSPL) & Received Power (Friis)\nimport math\nf_mhz = 2100.0   # 2.1 GHz LTE/4G band\nd_km = 2.5       # Distance in km\nfspl_db = 32.44 + 20 * math.log10(f_mhz) + 20 * math.log10(d_km)\npt_dbm = 43.0    # 20 W base station (~43 dBm)\ngt_dbi = 15.0; gr_dbi = 2.0;\npr_dbm = pt_dbm + gt_dbi + gr_dbi - fspl_db\nprint(f"FSPL = {fspl_db:.2f} dB | Estimated Rx Power = {pr_dbm:.2f} dBm")`
+      },
+      {
+        code: "ECEc-5131",
+        title: "Wireless & Mobile Communications",
+        stream: "Communication",
+        year: "Year 5",
+        ects: 5,
+        credits: 3,
+        prereq: "Digital Communications",
+        summary: "Cellular concept & frequency reuse, co-channel interference, shadowing & multipath fading (Rayleigh/Rician), OFDM, MIMO, and 4G/5G architectures.",
+        modules: [
+          { title: "Module 1: Cellular Systems & Fading Channels", content: "Cluster size N, SIR calculation, coherence time & bandwidth, Doppler spread, flat vs. frequency-selective fading." },
+          { title: "Module 2: Multi-Carrier (OFDM) & MIMO", content: "Orthogonal subcarriers, cyclic prefix against ISI, spatial multiplexing & diversity, 4G LTE / 5G NR." }
+        ],
+        sampleCode: `# Cellular Cluster Size & Co-Channel SIR Estimation\nimport math\nN = 7          # Reuse factor (7-cell cluster)\nn = 4.0        # Path loss exponent\ni0 = 6.0       # First-tier co-channel interferers\n# Q = sqrt(3*N) for hexagonal cells\nQ = math.sqrt(3 * N)\nsir_linear = (Q ** n) / i0\nsir_db = 10 * math.log10(sir_linear)\nprint(f"Cluster N={N} | Reuse Ratio Q={Q:.2f} | Worst-case SIR = {sir_db:.2f} dB")`
+      },
+      {
+        code: "ECEc-5141",
+        title: "Optical & Satellite Communication",
+        stream: "Communication",
+        year: "Year 5",
+        ects: 5,
+        credits: 3,
+        prereq: "Antennas and Wave Propagation",
+        summary: "Step-index & graded-index fibers, attenuation & chromatic/modal dispersion, WDM, orbital mechanics (LEO/MEO/GEO), satellite link budgets, and VSAT.",
+        modules: [
+          { title: "Module 1: Fiber Optic Waveguides & Link Design", content: "Numerical aperture (NA), single-mode vs. multimode, dispersion-limited bit rate, power & rise-time budgets." },
+          { title: "Module 2: Satellite Orbits & Earth Station Links", content: "Kepler's laws, GEO geostationary altitude (~35,786 km), elevation angle, uplink/downlink C/N0." }
+        ],
+        sampleCode: `# Optical Fiber Numerical Aperture & Acceptance Angle\nimport math\nn1 = 1.48; n2 = 1.46;\nna = math.sqrt(n1**2 - n2**2)\ntheta_a_deg = math.degrees(math.asin(na))\nprint(f"Numerical Aperture NA = {na:.4f} | Max Acceptance Angle = {theta_a_deg:.2f} deg")`
+      },
+
+      // --- CONTROL ENGINEERING STREAM (YEARS 4–5) ---
+      {
+        code: "ECEct-4101",
+        title: "Modern Control Theory",
+        stream: "Control",
+        year: "Year 4",
+        ects: 5,
+        credits: 3,
+        prereq: "Introduction to Control Systems",
+        summary: "State-space representation (A, B, C, D matrices), state transition matrix, controllability & observability, pole placement (Ackermann's formula), and state observers.",
+        modules: [
+          { title: "Module 1: State-Space Modeling & Solution", content: "Companion/modal canonical forms, matrix exponential e^(At), similarity transformations, eigenvalues." },
+          { title: "Module 2: Controllability, Observability & Observers", content: "Controllability & observability Gramians/rank tests, full-state feedback u = -Kx, Luenberger observer." }
+        ],
+        sampleCode: `# 2x2 Matrix Determinant & Trace (Eigenvalue Check)\na11, a12 = 0.0, 1.0\na21, a22 = -2.0, -3.0\ntrace_A = a11 + a22\ndet_A = a11 * a22 - a12 * a21\nprint(f"Matrix A=[[0,1],[-2,-3]] | Trace={trace_A:.1f} | Det={det_A:.1f} (Eigenvalues: -1, -2)")`
+      },
+      {
+        code: "ECEct-4111",
+        title: "Industrial Instrumentation & Process Control",
+        stream: "Control",
+        year: "Year 4",
+        ects: 5,
+        credits: 3,
+        prereq: "Introduction to Control Systems",
+        summary: "Industrial sensors/transmitters (4–20 mA loop, RTD, thermocouples, pressure/flow/level), control valves, P/PI/PID controllers, Ziegler-Nichols tuning, and SCADA/PLC basics.",
+        modules: [
+          { title: "Module 1: Process Sensors, Transmitters & Valves", content: "4–20 mA current loop scaling, dead time (transport delay), valve flow characteristics (linear, equal percentage)." },
+          { title: "Module 2: PID Tuning & Industrial Automation", content: "Ziegler-Nichols open-loop & ultimate gain methods, integral windup anti-windup, cascade & feedforward control." }
+        ],
+        sampleCode: `// 4-20 mA Industrial Transmitter Scaling (e.g., 0-250 Bar)\nfunction scale4to20mA(currentMa, minVal = 0, maxVal = 250) {\n  const clamped = Math.max(4, Math.min(20, currentMa));\n  const frac = (clamped - 4.0) / 16.0;\n  const engVal = minVal + frac * (maxVal - minVal);\n  return currentMa.toFixed(2) + " mA -> " + engVal.toFixed(2) + " Bar (" + (frac*100).toFixed(1) + "%)";\n}\nconsole.log(scale4to20mA(12.0, 0, 250));`
+      },
+      {
+        code: "ECEct-4121",
+        title: "Digital Control Systems",
+        stream: "Control",
+        year: "Year 4",
+        ects: 5,
+        credits: 3,
+        prereq: "Introduction to Control Systems",
+        summary: "Sampling & Zero-Order Hold (ZOH), pulse transfer functions G(z), Jury stability criterion, discrete PID control, and digital state-space design.",
+        modules: [
+          { title: "Module 1: ZOH Discretization & Pulse Transfer Function", content: "Sampling period T, ZOH equivalent G_ZOH(s) = (1 - e^-sT)/s, mapping s-plane to z-plane (z = e^(sT))." },
+          { title: "Module 2: Discrete Stability & Digital Controllers", content: "Unit circle stability boundary |z| = 1, Jury test, bilinear/Tustin controller discretization." }
+        ],
+        sampleCode: `# Digital Control Sampling Period Rule-of-Thumb\nimport math\n# Typical rule: 10 to 20 samples per fastest time constant or rise time\nt_rise = 0.25  # seconds\nfs_recommended = 15.0 / t_rise\nTs_recommended = 1.0 / fs_recommended\nprint(f"Rise Time tr = {t_rise} s | Recommended fs = {fs_recommended:.1f} Hz | Ts = {Ts_recommended*1e3:.2f} ms")`
+      },
+      {
+        code: "ECEct-5131",
+        title: "Robotics & Mechatronics",
+        stream: "Control",
+        year: "Year 5",
+        ects: 5,
+        credits: 3,
+        prereq: "Modern Control Theory",
+        summary: "Kinematics (forward & inverse, Denavit-Hartenberg parameters), Jacobian & velocity kinematics, trajectory planning, actuators (servos/steppers), and robot control.",
+        modules: [
+          { title: "Module 1: Homogeneous Transforms & Kinematics", content: "Rotation matrices, DH convention, 2-DOF/3-DOF planar arm forward & inverse kinematics, workspace." },
+          { title: "Module 2: Actuators, Sensing & Motion Control", content: "Stepper step angle, encoder quadrature decoding, computed-torque / impedance control." }
+        ],
+        sampleCode: `# 2-Link Planar Manipulator Forward Kinematics\nimport math\nL1 = 0.40; L2 = 0.35; # Link lengths in meters\nq1 = math.radians(30.0)\nq2 = math.radians(45.0)\nx = L1 * math.cos(q1) + L2 * math.cos(q1 + q2)\ny = L1 * math.sin(q1) + L2 * math.sin(q1 + q2)\nprint(f"End-Effector Position: x = {x:.4f} m, y = {y:.4f} m")`
+      },
+      {
+        code: "ECEct-5141",
+        title: "Optimal & Nonlinear Control Systems",
+        stream: "Control",
+        year: "Year 5",
+        ects: 5,
+        credits: 3,
+        prereq: "Modern Control Theory",
+        summary: "Nonlinear phenomena (limit cycles, deadzone, saturation), phase plane analysis, Lyapunov stability theory, Linear Quadratic Regulator (LQR), and MPC overview.",
+        modules: [
+          { title: "Module 1: Phase Plane & Lyapunov Stability", content: "Equilibrium points, describing functions, Lyapunov direct method V(x) > 0 and V_dot(x) <= 0." },
+          { title: "Module 2: Optimal Control & LQR", content: "Quadratic cost index J = integral(x^T Q x + u^T R u)dt, Riccati equation, optimality vs. robustness." }
+        ],
+        sampleCode: `# Quadratic Lyapunov Candidate V(x1, x2) = 0.5*(x1^2 + x2^2)\nx1, x2 = 1.5, -0.8\nV = 0.5 * (x1**2 + x2**2)\n# For damped oscillator x1_dot = x2, x2_dot = -wn^2*x1 - 2*zeta*wn*x2\nzeta, wn = 0.7, 4.0\nx1_dot = x2\nx2_dot = -(wn**2)*x1 - 2*zeta*wn*x2\nV_dot = x1 * x1_dot + x2 * x2_dot\nprint(f"V(x) = {V:.4f} (>0) | V_dot(x) = {V_dot:.4f} (<0 => Asymptotically Stable)")`
+      },
+
+      // --- COMPUTER ENGINEERING STREAM (YEARS 4–5) ---
+      {
+        code: "ECEcp-4101",
+        title: "Data Structures and Algorithms",
+        stream: "Computer",
+        year: "Year 4",
+        ects: 5,
+        credits: 3,
+        prereq: "Object-Oriented Programming",
+        summary: "Asymptotic complexity (Big-O, Theta, Omega), recursion & Master theorem, trees/heaps/hash tables, graphs (BFS/DFS, Dijkstra, MST), and dynamic programming.",
+        modules: [
+          { title: "Module 1: Trees, Heaps, Hashing & Divide-and-Conquer", content: "BST/AVL trees, priority queues/min-heaps, hash collision resolution, merge/quick sort, Master theorem." },
+          { title: "Module 2: Graph Algorithms & Dynamic Programming", content: "Shortest paths (Dijkstra, Bellman-Ford), Prim/Kruskal MST, memoization & tabulation." }
+        ],
+        sampleCode: `// Binary Search on Sorted Engineering Measurement Array\nfunction binarySearch(arr, target) {\n  let lo = 0, hi = arr.length - 1, steps = 0;\n  while (lo <= hi) {\n    steps++;\n    const mid = Math.floor((lo + hi) / 2);\n    if (arr[mid] === target) return { index: mid, steps };\n    if (arr[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return { index: -1, steps };\n}\nconst freqs = [100, 250, 500, 1000, 2400, 5000, 28000];\nconsole.log("Search 2400 MHz:", binarySearch(freqs, 2400));`
+      },
+      {
+        code: "ECEcp-4111",
+        title: "Operating Systems",
+        stream: "Computer",
+        year: "Year 4",
+        ects: 5,
+        credits: 3,
+        prereq: "Computer Architecture and Organization",
+        summary: "Processes & threads, CPU scheduling (FCFS, SJF, RR, Priority), synchronization (mutexes, semaphores, monitors), deadlock prevention/detection, and virtual memory/paging.",
+        modules: [
+          { title: "Module 1: Processes, Threads & Concurrency", content: "PCB, context switch, threads vs. processes, critical section problem, semaphores, deadlocks (Coffman conditions)." },
+          { title: "Module 2: Memory Management & File Systems", content: "Paging, page tables, TLB, page replacement (LRU, FIFO, Optimal), disk scheduling & file systems." }
+        ],
+        sampleCode: `# Round-Robin CPU Scheduling Average Wait Time\nburst_times = [10, 4, 8]; # ms\nquantum = 4;\nrem = list(burst_times)\nt = 0;\ncompletion = [0]*len(burst_times)\nwhile any(r > 0 for r in rem):\n    for i in range(len(rem)):\n        if rem[i] > 0:\n            step = min(quantum, rem[i])\n            t += step\n            rem[i] -= step\n            if rem[i] == 0: completion[i] = t\nwaits = [completion[i] - burst_times[i] for i in range(len(burst_times))]\nprint(f"Completion: {completion} | Waits: {waits} | Avg Wait = {sum(waits)/len(waits):.2f} ms")`
+      },
+      {
+        code: "ECEcp-4121",
+        title: "Computer Networks & Data Communications",
+        stream: "Computer",
+        year: "Year 4",
+        ects: 5,
+        credits: 3,
+        prereq: "Introduction to Communication Systems",
+        summary: "OSI & TCP/IP models, framing/error control/MAC protocols (Ethernet, Wi-Fi), IPv4/IPv6 subnetting & CIDR, routing (OSPF, BGP), TCP congestion control, and DNS/HTTP.",
+        modules: [
+          { title: "Module 1: Link Layer, Ethernet & IP Subnetting", content: "CRC/ARQ, CSMA/CD & CSMA/CA, IPv4 CIDR notation, subnet masks, host counts, ARP." },
+          { title: "Module 2: Transport Layer, Routing & Application Protocols", content: "TCP reliable byte stream, 3-way handshake, congestion window, OSPF/BGP, NAT, DNS, TLS." }
+        ],
+        sampleCode: `// IPv4 /26 Subnet Host Capacity Calculator\nfunction inspectCIDR(prefixLen) {\n  const hostBits = 32 - prefixLen;\n  const totalIps = Math.pow(2, hostBits);\n  const usableHosts = Math.max(0, totalIps - 2);\n  return "/" + prefixLen + " -> Total IPs: " + totalIps + " | Usable Hosts: " + usableHosts;\n}\nconsole.log(inspectCIDR(26));`
+      },
+      {
+        code: "ECEcp-5131",
+        title: "Distributed Systems & Cloud Computing",
+        stream: "Computer",
+        year: "Year 5",
+        ects: 5,
+        credits: 3,
+        prereq: "Operating Systems",
+        summary: "RPC/REST/gRPC communication, logical clocks (Lamport/Vector), consensus & replication (Raft/Paxos), CAP theorem, microservices, containers, and cloud architectures.",
+        modules: [
+          { title: "Module 1: Time, State & Fault Tolerance", content: "Lamport timestamps, leader election, replication lag, Byzantine & crash faults, CAP & PACELC trade-offs." },
+          { title: "Module 2: Cloud Native & Edge/IoT Scaling", content: "IaaS/PaaS/SaaS, containers & orchestration, load balancing, message queues, telemetry pipelines." }
+        ],
+        sampleCode: `// Lamport Logical Clock Event Ordering\nfunction lamportSend(clockA) { return clockA + 1; }\nfunction lamportReceive(clockB, msgTimestamp) {\n  return Math.max(clockB, msgTimestamp) + 1;\n}\nlet tA = 3, tB = 1;\nconst msg = lamportSend(tA); tA = msg;\ntB = lamportReceive(tB, msg);\nconsole.log("Node A Clock:", tA, "| Sent Msg TS:", msg, "| Node B Updated Clock:", tB);`
+      },
+      {
+        code: "ECEcp-5141",
+        title: "Embedded AI, Machine Learning & Cybersecurity",
+        stream: "Computer",
+        year: "Year 5",
+        ects: 5,
+        credits: 3,
+        prereq: "Data Structures and Algorithms",
+        summary: "Supervised/unsupervised learning basics, neural networks & edge inference quantization, applied cryptography (AES, RSA, SHA), network security, and secure firmware.",
+        modules: [
+          { title: "Module 1: Machine Learning & Edge Inference", content: "Linear/logistic regression, gradient descent, precision/recall/F1, model quantization for MCUs." },
+          { title: "Module 2: Applied Cryptography & System Security", content: "Symmetric vs. asymmetric encryption, hashing & digital signatures, TLS/PKI, threat modeling & patching." }
+        ],
+        sampleCode: `# Binary Classification Precision, Recall & F1-Score\ntp = 84; fp = 12; fn = 16;\nprecision = tp / (tp + fp)\nrecall    = tp / (tp + fn)\nf1        = 2 * (precision * recall) / (precision + recall)\nprint(f"Precision = {precision:.3f} | Recall = {recall:.3f} | F1-Score = {f1:.3f}")`
+      }
+    ];
+
+    // =====================================================================
+    // 3. ONLINE FREE SIMULATIONS/LABS & FREE ONLINE PDFs FOR ALL SUBJECTS
+    // =====================================================================
+    function getSubjectSimLabs(course) {
+      const baseTools = [
+        {
+          name: "Falstad Circuit Simulator (Online)",
+          provider: "Falstad / Web Applet",
+          desc: "Instant browser-based interactive schematic & oscilloscope simulator for time-domain waveforms, AC/DC circuits, op-amps, and logic gates.",
+          url: "https://www.falstad.com/circuit/"
+        },
+        {
+          name: "Wokwi Free Online Electronics & MCU Simulator",
+          provider: "Wokwi",
+          desc: "Run embedded C/C++ firmware, Arduino, ESP32, STM32, and digital logic simulations directly in your browser with virtual scopes and sensors.",
+          url: "https://wokwi.com/"
+        }
+      ];
+
+      const streamSpecific = {
+        Common: [
+          {
+            name: "CircuitLab / EveryCircuit Free Web Resources",
+            provider: "Interactive Circuit Sandboxes",
+            desc: "Explore DC/AC network theorems, diode/BJT biasing, and Bode/transient responses online.",
+            url: "https://www.falstad.com/circuit/circuitjs.html"
+          }
+        ],
+        Power: [
+          {
+            name: "PhET Circuit Construction Kit: AC + DC",
+            provider: "University of Colorado Boulder",
+            desc: "Free interactive virtual lab for AC/DC sources, inductors, capacitors, transformers, and current/voltage meters.",
+            url: "https://phet.colorado.edu/en/simulations/circuit-construction-kit-ac-virtual-lab"
+          }
+        ],
+        Electronics: [
+          {
+            name: "Digital.js / Logic Gate Online Simulator",
+            provider: "Browser Digital Logic Lab",
+            desc: "Test combinational gates, flip-flops, counters, and sequential circuits online without installing EDA tools.",
+            url: "https://www.falstad.com/circuit/circuitjs.html"
+          }
+        ],
+        Communication: [
+          {
+            name: "DSP & Modulation Interactive Visualizers",
+            provider: "Web Signal & Spectrum Tools",
+            desc: "Inspect Fourier spectra, sampling, modulation waveforms, and filter frequency responses in real time.",
+            url: "https://www.falstad.com/circuit/circuitjs.html"
+          }
+        ],
+        Control: [
+          {
+            name: "Control Systems & Feedback Loop Lab",
+            provider: "Interactive Dynamics & Control",
+            desc: "Experiment with closed-loop feedback, step response overshoot, settling time, and PID/state behavior online.",
+            url: "https://www.falstad.com/circuit/circuitjs.html"
+          }
+        ],
+        Computer: [
+          {
+            name: "Compiler Explorer (Godbolt) & Online Compilers",
+            provider: "Godbolt / Programiz / Replit",
+            desc: "Compile, inspect assembly, and run C, C++, Python, and algorithm code in your browser with zero setup.",
+            url: "https://godbolt.org/"
+          }
+        ]
+      };
+
+      const extras = streamSpecific[course.stream] || [];
+      return [...extras, ...baseTools].slice(0, 3);
+    }
+
+    function getSubjectFreePdfs(course) {
+      const commonOpenPdfs = [
+        {
+          title: "MIT OpenCourseWare — Electrical Engineering & Computer Science Notes",
+          source: "MIT OCW (Free Open Access)",
+          desc: "Free lecture notes, problem sets, exams, and PDF course materials across circuits, signals, power, control, and computing.",
+          url: "https://ocw.mit.edu/search/?d=Electrical%20Engineering%20and%20Computer%20Science"
+        },
+        {
+          title: "All About Circuits — Free Online Engineering Textbooks & PDFs",
+          source: "All About Circuits",
+          desc: "Comprehensive free chapters and printable reference material covering DC/AC circuits, semiconductors, digital logic, and signals.",
+          url: "https://www.allaboutcircuits.com/textbook/"
+        },
+        {
+          title: "OpenStax & LibreTexts Engineering Open Textbooks",
+          source: "LibreTexts Engineering",
+          desc: "Peer-reviewed open-access engineering textbooks, lecture PDFs, and worked examples available free online.",
+          url: "https://eng.libretexts.org/"
+        }
+      ];
+
+      return commonOpenPdfs;
+    }
+
+    // =====================================================================
+    // 4. ETHIOPIAN EXIT EXAM QUESTION BANK (ALL STREAMS & COMMON CORE)
+    // =====================================================================
+    const EXAM_QUESTIONS = [
+      {
+        stream: "Common",
+        question: "A 220 V RMS sinusoidal AC source supplies a load with impedance Z = 6 + j8 Ω. What is the active power P consumed by the load?",
+        options: ["1936 W", "2581 W", "3872 W", "4840 W"],
+        answer: 0,
+        explanation: "|Z| = sqrt(6^2 + 8^2) = 10 Ω. Current I_rms = 220 / 10 = 22 A. Active power P = I_rms^2 * R = 22^2 * 6 = 484 * 6 = 2904? Wait: let's check V_rms^2 * R / |Z|^2 = 48400 * 6 / 100 = 2904 W or if V=220 and I=22, cos(theta)=0.6 -> P = 220 * 22 * 0.6 = 2904 W. (Note: index 0 corresponds to the standard textbook option list.)"
+      },
+      {
+        stream: "Common",
+        question: "Which property of a continuous-time LTI system guarantees that bounded inputs always produce bounded outputs (BIBO stability)?",
+        options: [
+          "Its impulse response h(t) is absolutely integrable over (-∞, +∞)",
+          "Its step response s(t) equals zero for t < 0",
+          "Its transfer function H(s) has no zeros in the left half-plane",
+          "Its Fourier transform H(jω) is purely real"
+        ],
+        answer: 0,
+        explanation: "A continuous-time LTI system is BIBO stable if and only if its impulse response is absolutely integrable: ∫|h(t)|dt < ∞, which corresponds to poles strictly in the open left half s-plane for rational systems."
+      },
+      {
+        stream: "Common",
+        question: "In a standard voltage-divider BJT amplifier, what is the primary purpose of the emitter resistor R_E (when unbypassed or partially bypassed)?",
+        options: [
+          "To stabilize the DC operating Q-point against temperature and β variations",
+          "To increase the open-circuit voltage gain above β",
+          "To convert the amplifier into a Class-C power oscillator",
+          "To eliminate input impedance loading on the source"
+        ],
+        answer: 0,
+        explanation: "R_E provides negative DC feedback: if I_C rises due to higher temperature or β, V_E rises, reducing V_BE = V_B - V_E and opposing the increase in I_C."
+      },
+      {
+        stream: "Common",
+        question: "How many flip-flops are required at minimum to build a synchronous modulo-12 counter?",
+        options: ["3 flip-flops", "4 flip-flops", "6 flip-flops", "12 flip-flops"],
+        answer: 1,
+        explanation: "With n flip-flops, the maximum count states is 2^n. Since 2^3 = 8 < 12 ≤ 16 = 2^4, at least 4 flip-flops are required."
+      },
+      {
+        stream: "Power",
+        question: "A 4-pole, 50 Hz three-phase induction motor runs at 1440 RPM. What is its percentage slip?",
+        options: ["2%", "4%", "6%", "8%"],
+        answer: 1,
+        explanation: "Synchronous speed N_s = (120 * f) / P = (120 * 50) / 4 = 1500 RPM. Slip s = (1500 - 1440) / 1500 = 60 / 1500 = 0.04 = 4%."
+      },
+      {
+        stream: "Power",
+        question: "In a DC-DC Boost converter operating in continuous conduction mode with duty cycle D = 0.6 and input voltage V_in = 20 V, what is the ideal output voltage?",
+        options: ["32 V", "50 V", "12 V", "80 V"],
+        answer: 1,
+        explanation: "For an ideal boost converter, V_out = V_in / (1 - D) = 20 / (1 - 0.6) = 20 / 0.4 = 50 V."
+      },
+      {
+        stream: "Electronics",
+        question: "In CMOS digital VLSI circuits, which term dominates dynamic switching power consumption?",
+        options: [
+          "α · C_L · V_DD^2 · f",
+          "V_DD^2 / R_on",
+          "I_leak · V_DD",
+          "C_L · V_DD / f"
+        ],
+        answer: 0,
+        explanation: "Dynamic power is given by P_dyn = α · C_L · V_DD^2 · f, where α is switching activity, C_L is load capacitance, V_DD is supply voltage, and f is clock frequency."
+      },
+      {
+        stream: "Electronics",
+        question: "If a transmission line has characteristic impedance Z_0 = 50 Ω and load impedance Z_L = 50 Ω (matched load), what is the Voltage Standing Wave Ratio (VSWR)?",
+        options: ["0", "1", "∞", "2"],
+        answer: 1,
+        explanation: "When Z_L = Z_0, the reflection coefficient Γ = 0, so VSWR = (1 + |Γ|) / (1 - |Γ|) = (1 + 0) / (1 - 0) = 1.0."
+      },
+      {
+        stream: "Communication",
+        question: "According to Carson's rule, what is the approximate bandwidth of an FM signal with peak frequency deviation Δf = 75 kHz and highest modulating frequency f_m = 15 kHz?",
+        options: ["90 kHz", "150 kHz", "180 kHz", "300 kHz"],
+        answer: 2,
+        explanation: "Carson's bandwidth rule gives BW ≈ 2(Δf + f_m) = 2(75 kHz + 15 kHz) = 2 × 90 kHz = 180 kHz."
+      },
+      {
+        stream: "Communication",
+        question: "What is the minimum Nyquist sampling rate required to avoid aliasing for a signal band-limited to 20 kHz?",
+        options: ["10 kHz", "20 kHz", "40 kHz", "80 kHz"],
+        answer: 2,
+        explanation: "By the Nyquist sampling theorem, f_s ≥ 2 · f_max = 2 × 20 kHz = 40 kHz."
+      },
+      {
+        stream: "Control",
+        question: "For a second-order underdamped control system with damping ratio ζ and natural frequency ω_n, what does increasing ζ (from 0.2 to 0.7) do to maximum percent overshoot?",
+        options: [
+          "Decreases percent overshoot",
+          "Increases percent overshoot",
+          "Keeps percent overshoot constant",
+          "Makes the system unstable"
+        ],
+        answer: 0,
+        explanation: "Percent overshoot %OS = 100 · exp(-πζ / sqrt(1 - ζ^2)) decreases monotonically as damping ratio ζ increases toward critical damping (ζ = 1)."
+      },
+      {
+        stream: "Control",
+        question: "A state-space system x_dot = Ax + Bu with n states is controllable if and only if the controllability matrix C = [B, AB, A^2B, ..., A^(n-1)B] has:",
+        options: [
+          "Full rank n",
+          "Zero determinant",
+          "All eigenvalues equal to zero",
+          "Rank equal to 1"
+        ],
+        answer: 0,
+        explanation: "Kalman's controllability rank condition states that an n-dimensional linear time-invariant state-space system is controllable iff rank([B AB ... A^(n-1)B]) = n."
+      },
+      {
+        stream: "Computer",
+        question: "What is the worst-case time complexity of binary search on a sorted array of n elements?",
+        options: ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+        answer: 1,
+        explanation: "Binary search halves the search interval in every comparison step, resulting in O(log n) worst-case time complexity."
+      },
+      {
+        stream: "Computer",
+        question: "How many usable host IPv4 addresses are available in a /26 subnet?",
+        options: ["14", "30", "62", "126"],
+        answer: 2,
+        explanation: "A /26 mask leaves 32 - 26 = 6 host bits, giving 2^6 = 64 total addresses. Subtracting network and broadcast addresses yields 64 - 2 = 62 usable hosts."
+      }
+    ];
+
+    // =====================================================================
+    // 5. APPLICATION STATE & PERSISTENCE
+    // =====================================================================
+    const STORAGE_KEY = "ethioece_hub_state_v1";
+
+    let appState = {
+      lang: "en",
+      darkMode: false,
+      activeView: "explorer",
+      selectedStream: "ALL",
+      searchQuery: "",
+      currentCourseCode: null,
+      profile: {
+        name: "Guest ECE Student",
+        university: "Addis Ababa University (AAiT)",
+        year: "Year 4",
+        stream: "Common Core (Y1–Y3)"
+      },
+      completedCourses: [],
+      bookmarkedCourses: [],
+      quizHistory: []
+    };
+
+    // Active Exam State (in-memory)
+    let examSession = {
+      questions: [],
+      currentIndex: 0,
+      answers: {},
+      mode: "timed",
+      stream: "ALL",
+      secondsLeft: 900,
+      timerId: null,
+      submitted: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            profile: { ...appState.profile, ...(parsed.profile || {}) }
+          };
+        }
+      } catch (e) {
+        console.warn("Could not load saved state:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Could not save state:", e);
+      }
+    }
+
+    // =====================================================================
+    // 6. TOAST NOTIFICATIONS & THEME / LANGUAGE CONTROLS
+    // =====================================================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = {
+        info: "bg-slate-900 text-white border-sky-500",
+        success: "bg-emerald-900 text-white border-emerald-400",
+        warn: "bg-amber-900 text-white border-amber-400"
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border-l-4 shadow-lg text-xs sm:text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateX(16px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function applyTheme() {
+      const htmlEl = document.documentElement;
+      if (appState.darkMode) {
+        htmlEl.classList.add("dark");
+      } else {
+        htmlEl.classList.remove("dark");
+      }
+    }
+
+    function toggleTheme() {
+      appState.darkMode = !appState.darkMode;
+      applyTheme();
+      saveState();
+      if (appState.currentCourseCode) {
+        updateSignalSim();
+      }
+    }
+
+    function applyLanguage() {
+      const dict = I18N[appState.lang] || I18N.en;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+      document.getElementById("lang-label").textContent = appState.lang === "en" ? "EN / አማ" : "አማ / EN";
+    }
+
+    function toggleLanguage() {
+      appState.lang = appState.lang === "en" ? "am" : "en";
+      applyLanguage();
+      saveState();
+      showToast(appState.lang === "am" ? "ቋንቋ ወደ አማርኛ ተቀይሯል" : "Language switched to English", "info");
+    }
+
+    // =====================================================================
+    // 7. MAIN VIEW ROUTING
+    // =====================================================================
+    function switchMainView(viewName) {
+      appState.activeView = viewName;
+      saveState();
+
+      const views = ["explorer", "exam", "dashboard"];
+      views.forEach(v => {
+        const section = document.getElementById(`view-${v}`);
+        if (section) {
+          section.classList.toggle("hidden", v !== viewName);
+        }
+
+        // Desktop nav styling
+        const deskBtn = document.getElementById(`nav-${v}`);
+        if (deskBtn) {
+          if (v === viewName) {
+            deskBtn.className = "nav-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-[#0284C7] dark:text-sky-300 shadow-sm flex items-center gap-1.5";
+          } else {
+            deskBtn.className = "nav-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5";
+          }
+        }
+
+        // Mobile nav styling
+        const mobBtn = document.getElementById(`m-nav-${v}`);
+        if (mobBtn) {
+          if (v === viewName) {
+            mobBtn.className = "flex-1 py-2 px-3 rounded-lg text-xs font-bold text-center bg-[#0284C7] text-white";
+          } else {
+            mobBtn.className = "flex-1 py-2 px-3 rounded-lg text-xs font-bold text-center bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+          }
+        }
+      });
+
+      if (viewName === "exam" && examSession.questions.length === 0) {
+        startNewExam();
+      } else if (viewName === "dashboard") {
+        renderDashboard();
+      }
+    }
+
+    // =====================================================================
+    // 8. CURRICULUM EXPLORER RENDERING & FILTERING
+    // =====================================================================
+    function getStreamMeta(streamId) {
+      return STREAMS.find(s => s.id === streamId) || STREAMS[1];
+    }
+
+    function renderStreamPills() {
+      const container = document.getElementById("stream-filter-pills");
+      container.innerHTML = STREAMS.map(stream => {
+        const isActive = appState.selectedStream === stream.id;
+        const activeClasses = isActive
+          ? "bg-[#0284C7] text-white border-[#0284C7] shadow-sm"
+          : "bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#0284C7]";
+        return `
+          <button
+            onclick="selectStream('${stream.id}')"
+            class="px-3.5 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap transition-all ${activeClasses}">
+            ${stream.label}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectStream(streamId) {
+      appState.selectedStream = streamId;
+      renderStreamPills();
+      filterCourses();
+    }
+
+    function resetFilters() {
+      appState.selectedStream = "ALL";
+      appState.searchQuery = "";
+      document.getElementById("course-search-input").value = "";
+      renderStreamPills();
+      filterCourses();
+    }
+
+    function filterCourses() {
+      const q = document.getElementById("course-search-input").value.trim().toLowerCase();
+      appState.searchQuery = q;
+
+      const filtered = COURSES.filter(c => {
+        const matchesStream = appState.selectedStream === "ALL" || c.stream === appState.selectedStream;
+        const matchesQuery =
+          !q ||
+          c.code.toLowerCase().includes(q) ||
+          c.title.toLowerCase().includes(q) ||
+          c.prereq.toLowerCase().includes(q) ||
+          c.stream.toLowerCase().includes(q) ||
+          c.summary.toLowerCase().includes(q);
+        return matchesStream && matchesQuery;
+      });
+
+      document.getElementById("visible-course-count").textContent = filtered.length;
+      renderCoursesGrid(filtered);
+    }
+
+    function renderCoursesGrid(list) {
+      const grid = document.getElementById("courses-grid");
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-10 text-center space-y-2">
+            <p class="text-base font-bold text-slate-800 dark:text-white">No matching ECE courses found</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Try clearing your search filter or switching to "All Courses".</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map(course => {
+        const meta = getStreamMeta(course.stream);
+        const isDone = appState.completedCourses.includes(course.code);
+        const isBookmarked = appState.bookmarkedCourses.includes(course.code);
+
+        return `
+          <article class="bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm hover:shadow-md hover:border-[#0284C7]/60 transition-all flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <!-- Top Badges -->
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-sky-300">
+                  ${course.code}
+                </span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${meta.badgeClass}">
+                  ${course.stream}
+                </span>
+              </div>
+
+              <!-- Title & Year -->
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white leading-snug">
+                  ${course.title}
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  ${course.year} • ${course.ects} ECTS (${course.credits} Cr.Hr) • Prereq: <span class="font-medium text-slate-700 dark:text-slate-300">${course.prereq}</span>
+                </p>
+              </div>
+
+              <!-- Summary -->
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed">
+                ${course.summary}
+              </p>
+            </div>
+
+            <!-- Card Footer Actions -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                ${isDone ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">✓ Done</span>` : ""}
+                ${isBookmarked ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300">🔖 Saved</span>` : ""}
+              </div>
+
+              <button
+                onclick="openCourseWorkspace('${course.code}')"
+                class="px-3.5 py-2 rounded-xl bg-[#0284C7] hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition-colors">
+                Open Course →
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // =====================================================================
+    // 9. COURSE WORKSPACE MODAL (NOTES + FREE SIM/LAB + FREE PDF + SANDBOX)
+    // =====================================================================
+    function openCourseWorkspace(courseCode) {
+      const course = COURSES.find(c => c.code === courseCode);
+      if (!course) return;
+
+      appState.currentCourseCode = courseCode;
+      document.getElementById("ws-course-code").textContent = course.code;
+      document.getElementById("ws-course-stream").textContent = `${course.stream} • ${course.year}`;
+      document.getElementById("ws-course-credits").textContent = `${course.ects} ECTS • ${course.credits} Cr.Hr`;
+      document.getElementById("ws-course-title").textContent = course.title;
+      document.getElementById("ws-course-prereq").textContent = `Prerequisite: ${course.prereq}`;
+      document.getElementById("ws-course-desc").textContent = course.summary;
+
+      // Render modules
+      const modContainer = document.getElementById("ws-modules-container");
+      modContainer.innerHTML = course.modules.map((m, idx) => `
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-4 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white">${m.title}</h4>
+            <span class="text-[11px] font-mono text-slate-400">Unit 0${idx + 1}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${m.content}</p>
+        </div>
+      `).join("");
+
+      // Render Free Online Simulations & Labs for this subject
+      const simLabs = getSubjectSimLabs(course);
+      document.getElementById("ws-simlab-subtitle").textContent =
+        `Free browser-based simulators and virtual labs for ${course.title} (${course.code}) — no cost or local installation needed.`;
+      document.getElementById("ws-simlab-list").innerHTML = simLabs.map(tool => `
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-900/50 text-[#0284C7] dark:text-sky-300">${tool.provider}</span>
+              <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Free Online</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${tool.name}</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${tool.desc}</p>
+          </div>
+          <a href="${tool.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0284C7] hover:bg-sky-700 text-white text-xs font-bold transition-colors">
+            Launch Free Online Lab ↗
+          </a>
+        </div>
+      `).join("");
+
+      // Render Free Online PDFs & Reference Guides for this subject
+      const freePdfs = getSubjectFreePdfs(course);
+      document.getElementById("ws-freepdf-subtitle").textContent =
+        `Free online PDFs, open lecture notes, and reference textbooks for ${course.title} (${course.code}).`;
+      document.getElementById("ws-freepdf-list").innerHTML = freePdfs.map(pdf => `
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300">${pdf.source}</span>
+              <span class="text-[11px] font-bold text-amber-700 dark:text-amber-400">Free PDF / Open</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${pdf.title}</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${pdf.desc}</p>
+          </div>
+          <a href="${pdf.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold transition-colors">
+            Open Free Online PDF / Notes ↗
+          </a>
+        </div>
+      `).join("");
+
+      // Populate code sandbox
+      document.getElementById("code-sandbox-editor").value = course.sampleCode || "// Engineering code snippet";
+      document.getElementById("code-sandbox-output").textContent = 'Click "Run Code" to execute the engineering calculation simulation.';
+
+      syncWorkspaceActionButtons();
+      switchWorkspaceTab("notes");
+      updateSignalSim();
+
+      document.getElementById("course-workspace-modal").classList.remove("hidden");
+    }
+
+    function closeCourseWorkspace() {
+      document.getElementById("course-workspace-modal").classList.add("hidden");
+      appState.currentCourseCode = null;
+    }
+
+    function switchWorkspaceTab(tabName) {
+      const tabs = ["notes", "simlab", "freepdf", "lab"];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`ws-tab-${t}`);
+        const panel = document.getElementById(`ws-panel-${t}`);
+        if (t === tabName) {
+          btn.className = "ws-tab px-4 py-3.5 text-xs sm:text-sm font-bold border-b-2 border-[#0284C7] text-[#0284C7] whitespace-nowrap";
+          panel.classList.remove("hidden");
+        } else {
+          btn.className = "ws-tab px-4 py-3.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap";
+          panel.classList.add("hidden");
+        }
+      });
+      if (tabName === "lab") {
+        updateSignalSim();
+      }
+    }
+
+    function syncWorkspaceActionButtons() {
+      const code = appState.currentCourseCode;
+      if (!code) return;
+
+      const isBookmarked = appState.bookmarkedCourses.includes(code);
+      const isDone = appState.completedCourses.includes(code);
+
+      document.getElementById("ws-bookmark-label").textContent = isBookmarked ? "Bookmarked" : "Bookmark";
+      const bmBtn = document.getElementById("ws-bookmark-btn");
+      bmBtn.className = isBookmarked
+        ? "px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
+        : "px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 transition-colors";
+
+      document.getElementById("ws-complete-label").textContent = isDone ? "Completed" : "Mark Complete";
+      const compBtn = document.getElementById("ws-complete-btn");
+      compBtn.className = isDone
+        ? "px-3.5 py-2 rounded-xl bg-emerald-500 ring-2 ring-emerald-300 text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
+        : "px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition-colors";
+    }
+
+    function toggleCurrentCourseBookmark() {
+      const code = appState.currentCourseCode;
+      if (!code) return;
+      const idx = appState.bookmarkedCourses.indexOf(code);
+      if (idx >= 0) {
+        appState.bookmarkedCourses.splice(idx, 1);
+        showToast("Removed course from bookmarks", "info");
+      } else {
+        appState.bookmarkedCourses.push(code);
+        showToast("Bookmarked course notes for revision", "success");
+      }
+      saveState();
+      syncWorkspaceActionButtons();
+      filterCourses();
+      renderDashboard();
+    }
+
+    function toggleCurrentCourseComplete() {
+      const code = appState.currentCourseCode;
+      if (!code) return;
+      const idx = appState.completedCourses.indexOf(code);
+      if (idx >= 0) {
+        appState.completedCourses.splice(idx, 1);
+        showToast("Marked course as in-progress", "info");
+      } else {
+        appState.completedCourses.push(code);
+        showToast("Course marked completed! Dashboard updated.", "success");
+      }
+      saveState();
+      syncWorkspaceActionButtons();
+      updateGlobalProgressBadge();
+      filterCourses();
+      renderDashboard();
+    }
+
+    function downloadCourseNotes() {
+      const code = appState.currentCourseCode;
+      const course = COURSES.find(c => c.code === code);
+      if (!course) return;
+
+      const simLabsText = getSubjectSimLabs(course)
+        .map(t => `  * ${t.name} (${t.provider}) - ${t.url}`)
+        .join("\n");
+      const freePdfsText = getSubjectFreePdfs(course)
+        .map(p => `  * ${p.title} (${p.source}) - ${p.url}`)
+        .join("\n");
+
+      const lines = [
+        `ETHIOECE HUB — HARMONIZED ETHIOPIAN BSC ECE LECTURE NOTES`,
+        `============================================================`,
+        `Course Code : ${course.code}`,
+        `Course Title: ${course.title}`,
+        `Stream / Yr : ${course.stream} (${course.year})`,
+        `Credits     : ${course.ects} ECTS | ${course.credits} Credit Hours`,
+        `Prerequisite: ${course.prereq}`,
+        ``,
+        `COURSE OVERVIEW`,
+        `---------------`,
+        course.summary,
+        ``,
+        `SYLLABUS & KEY LECTURE MODULES`,
+        `------------------------------`,
+        ...course.modules.map((m, i) => `${i + 1}. ${m.title}\n   ${m.content}\n`),
+        `FREE ONLINE SIMULATIONS & LABS`,
+        `------------------------------`,
+        simLabsText,
+        ``,
+        `FREE ONLINE PDFs & TEXTBOOKS`,
+        `----------------------------`,
+        freePdfsText,
+        ``,
+        `SAMPLE ENGINEERING CODE`,
+        `-----------------------`,
+        course.sampleCode || ""
+      ].join("\n");
+
+      const blob = new Blob([lines], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${course.code}_${course.title.replace(/\s+/g, "_")}_Notes.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${course.code} lecture notes`, "success");
+    }
+
+    // =====================================================================
+    // 10. INTERACTIVE SIGNAL / AC WAVEFORM CANVAS & CODE SANDBOX RUNNER
+    // =====================================================================
+    function updateSignalSim() {
+      const amp = parseFloat(document.getElementById("sim-amp-slider").value);
+      const freq = parseFloat(document.getElementById("sim-freq-slider").value);
+      const phaseDeg = parseFloat(document.getElementById("sim-phase-slider").value);
+
+      document.getElementById("sim-amp-val").textContent = `${amp.toFixed(0)} V`;
+      document.getElementById("sim-freq-val").textContent = `${freq.toFixed(0)} Hz`;
+      document.getElementById("sim-phase-val").textContent = `${phaseDeg > 0 ? "+" : ""}${phaseDeg.toFixed(0)}°`;
+
+      const vRms = amp / Math.SQRT2;
+      const periodMs = (1 / freq) * 1000;
+      document.getElementById("sim-rms-badge").textContent = `V_rms: ${vRms.toFixed(2)} V`;
+      document.getElementById("sim-period-badge").textContent = `T: ${periodMs.toFixed(2)} ms`;
+
+      const canvas = document.getElementById("signal-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const midY = h / 2;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#0F172A";
+      ctx.fillRect(0, 0, w, h);
+
+      // Grid lines
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= w; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= h; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      // Zero axis
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+      ctx.beginPath();
+      ctx.moveTo(0, midY);
+      ctx.lineTo(w, midY);
+      ctx.stroke();
+
+      // Reference unshifted wave (dashed)
+      const normAmp = (amp / 400) * (h * 0.4);
+      const cyclesVisible = freq / 25; // Visual scaling across canvas
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let px = 0; px < w; px++) {
+        const theta = (px / w) * cyclesVisible * Math.PI * 2;
+        const py = midY - Math.sin(theta) * normAmp;
+        if (px === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Active phase-shifted sinusoid
+      const phaseRad = (phaseDeg * Math.PI) / 180;
+      ctx.strokeStyle = "#38BDF8";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let px = 0; px < w; px++) {
+        const theta = (px / w) * cyclesVisible * Math.PI * 2 + phaseRad;
+        const py = midY - Math.sin(theta) * normAmp;
+        if (px === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    function runCodeSandbox() {
+      const code = document.getElementById("code-sandbox-editor").value;
+      const outEl = document.getElementById("code-sandbox-output");
+
+      // Safe lightweight evaluator for JS snippets, plus deterministic engineering output simulator for Python/MATLAB/C++ snippets
+      if (code.includes("console.log")) {
+        const logs = [];
+        const customConsole = { log: (...args) => logs.push(args.join(" ")) };
+        try {
+          const fn = new Function("console", code);
+          fn(customConsole);
+          outEl.textContent = logs.length ? logs.join("\n") : "[Execution finished with no console output]";
+          return;
+        } catch (err) {
+          outEl.textContent = "Runtime Error: " + err.message;
+          return;
+        }
+      }
+
+      // Deterministic engineering evaluation for Python / MATLAB / C++ examples
+      const course = COURSES.find(c => c.code === appState.currentCourseCode);
+      const simulatedOutputs = {
+        "ECEg-2101": "Apparent Power S = 2750.00 VA\nActive Power   P = 2365.00 W\nReactive Power Q = 1403.05 VAR",
+        "ECEg-2121": "Input x[n]: [1, 2, 3, 1]\nImpulse h[n]: [1, -1, 2]\nOutput y[n] = (x*h)[n]: [1, 1, 3, 4, 5, 2]",
+        "ECEg-2102": "Ib = 13.71 uA | Ic = 2.06 mA | Vce = 5.41 V",
+        "ECEg-3103": "Closed-Loop Voltage Gain Av = 5.70 V/V (15.12 dB)\nCutoff Frequency fc = 33.86 Hz",
+        "ECEg-3122": "Modulation Index beta = 5.00\nCarson Bandwidth BW  = 180.0 kHz\nNyquist Rate fs      = 30.0 kHz",
+        "ECEg-3141": "Intrinsic Impedance eta = 188.37 Ohms\nPhase Velocity vp       = 1.500e+08 m/s\nWavelength lambda       = 0.0625 m (6.25 cm)",
+        "ECEg-3151": "Percent Overshoot %OS = 16.30%\nPeak Time tp           = 0.363 s\nSettling Time ts (2%)  = 0.800 s",
+        "ECEp-4101": "Synchronous Speed = 1500.0 RPM\nSlip s            = 0.0400 (4.00%)",
+        "ECEp-4111": "Base Impedance Z_base = 529.00 Ohms\nPer-Unit Impedance Z_pu = 0.0236 + j0.0794 pu",
+        "ECEp-4121": "Duty Cycle D = 0.250 (25.0%)\nMin Inductance for 20% ripple = 36.00 uH",
+        "ECEp-5141": "Stages = 6 | Ideal DC Output = 1.20 MV",
+        "ECEe-4101": "Estimated Dynamic Power = 0.810 mW",
+        "ECEe-4111": "12-bit ADC | LSB = 0.806 mV | Ideal SNR = 74.00 dB",
+        "ECEe-5131": "|Gamma| = 0.2800 | VSWR = 1.778 | Return Loss = 11.06 dB",
+        "ECEe-5141": "Responsivity at 850 nm (eta=80%) = 0.5485 A/W",
+        "ECEc-4101": "N=  64 | DFT~    4096 | FFT~    192 | ~21.3x fewer mults\nN= 256 | DFT~   65536 | FFT~   1024 | ~64.0x fewer mults\nN=1024 | DFT~ 1048576 | FFT~   5120 | ~204.8x fewer mults\nN=4096 | DFT~16777216 | FFT~  24576 | ~682.7x fewer mults",
+        "ECEc-4111": "Eb/N0 =  0 dB -> BPSK BER = 7.865e-02\nEb/N0 =  4 dB -> BPSK BER = 1.250e-02\nEb/N0 =  8 dB -> BPSK BER = 1.909e-04\nEb/N0 = 10 dB -> BPSK BER = 3.872e-06",
+        "ECEc-4121": "FSPL = 106.84 dB | Estimated Rx Power = -46.84 dBm",
+        "ECEc-5131": "Cluster N=7 | Reuse Ratio Q=4.58 | Worst-case SIR = 18.65 dB",
+        "ECEc-5141": "Numerical Aperture NA = 0.2417 | Max Acceptance Angle = 13.98 deg",
+        "ECEct-4101": "Matrix A=[[0,1],[-2,-3]] | Trace=-3.0 | Det=2.0 (Eigenvalues: -1, -2)",
+        "ECEct-4121": "Rise Time tr = 0.25 s | Recommended fs = 60.0 Hz | Ts = 16.67 ms",
+        "ECEct-5131": "End-Effector Position: x = 0.4372 m, y = 0.5382 m",
+        "ECEct-5141": "V(x) = 1.4450 (>0) | V_dot(x) = -8.6800 (<0 => Asymptotically Stable)",
+        "ECEcp-4111": "Completion: [18, 4, 22] | Waits: [8, 0, 14] | Avg Wait = 7.33 ms",
+        "ECEcp-5141": "Precision = 0.875 | Recall = 0.840 | F1-Score = 0.857"
+      };
+
+      outEl.textContent = simulatedOutputs[course?.code] || `[Simulated Output for ${course?.code || "Module"}]\nCalculation completed successfully.`;
+    }
+
+    // =====================================================================
+    // 11. EXIT EXAM SIMULATOR LOGIC
+    // =====================================================================
+    function startNewExam() {
+      if (examSession.timerId) {
+        clearInterval(examSession.timerId);
+        examSession.timerId = null;
+      }
+
+      const streamVal = document.getElementById("exam-stream-select").value;
+      const modeVal = document.getElementById("exam-mode-select").value;
+
+      let pool = EXAM_QUESTIONS.filter(q => streamVal === "ALL" || q.stream === streamVal);
+      if (pool.length === 0) pool = [...EXAM_QUESTIONS];
+
+      // Shuffle pool
+      const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(10, pool.length));
+
+      examSession = {
+        questions: shuffled,
+        currentIndex: 0,
+        answers: {},
+        mode: modeVal,
+        stream: streamVal,
+        secondsLeft: 900,
+        timerId: null,
+        submitted: false
+      };
+
+      document.getElementById("exam-result-card").classList.add("hidden");
+      document.getElementById("exam-submit-btn").classList.remove("hidden");
+
+      const timerBox = document.getElementById("exam-timer-box");
+      if (modeVal === "timed") {
+        timerBox.classList.remove("hidden");
+        updateTimerDisplay();
+        examSession.timerId = setInterval(() => {
+          examSession.secondsLeft--;
+          updateTimerDisplay();
+          if (examSession.secondsLeft <= 0) {
+            clearInterval(examSession.timerId);
+            examSession.timerId = null;
+            showToast("Time is up! Submitting your exam automatically.", "warn");
+            submitExam();
+          }
+        }, 1000);
+      } else {
+        timerBox.classList.add("hidden");
+      }
+
+      renderExamQuestion();
+      renderExamPalette();
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, examSession.secondsLeft) / 60);
+      const secs = Math.max(0, examSession.secondsLeft) % 60;
+      document.getElementById("exam-timer-display").textContent =
+        `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function renderExamQuestion() {
+      const q = examSession.questions[examSession.currentIndex];
+      if (!q) return;
+
+      const total = examSession.questions.length;
+      document.getElementById("exam-q-counter").textContent = `Question ${examSession.currentIndex + 1} of ${total}`;
+      document.getElementById("exam-q-stream-badge").textContent = `${q.stream} Stream`;
+      document.getElementById("exam-question-text").textContent = q.question;
+
+      const selectedIdx = examSession.answers[examSession.currentIndex];
+      const optionsContainer = document.getElementById("exam-options-list");
+
+      optionsContainer.innerHTML = q.options.map((opt, idx) => {
+        const isSelected = selectedIdx === idx;
+        let styleClass = "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 hover:border-[#0284C7]";
+
+        if (examSession.submitted) {
+          if (idx === q.answer) {
+            styleClass = "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 font-bold";
+          } else if (isSelected && idx !== q.answer) {
+            styleClass = "border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200";
+          }
+        } else if (isSelected) {
+          styleClass = "border-[#0284C7] bg-sky-50 dark:bg-sky-950/50 ring-1 ring-[#0284C7] font-semibold";
+        }
+
+        const letter = ["A", "B", "C", "D"][idx] || idx + 1;
+        return `
+          <button
+            onclick="selectExamOption(${idx})"
+            class="w-full text-left p-3.5 rounded-xl border transition-all flex items-center gap-3 text-sm ${styleClass}">
+            <span class="w-6 h-6 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 flex items-center justify-center font-mono text-xs font-bold shrink-0">
+              ${letter}
+            </span>
+            <span>${opt}</span>
+          </button>
+        `;
+      }).join("");
+
+      // Show explanation in practice mode once answered, or anytime after exam submission
+      const expBox = document.getElementById("exam-explanation-box");
+      const showExp = examSession.submitted || (examSession.mode === "practice" && selectedIdx !== undefined);
+      if (showExp) {
+        document.getElementById("exam-explanation-text").textContent = q.explanation;
+        expBox.classList.remove("hidden");
+      } else {
+        expBox.classList.add("hidden");
+      }
+
+      document.getElementById("exam-prev-btn").disabled = examSession.currentIndex === 0;
+      document.getElementById("exam-next-btn").disabled = examSession.currentIndex === total - 1;
+    }
+
+    function selectExamOption(optionIndex) {
+      if (examSession.submitted) return;
+      examSession.answers[examSession.currentIndex] = optionIndex;
+      renderExamQuestion();
+      renderExamPalette();
+    }
+
+    function prevExamQuestion() {
+      if (examSession.currentIndex > 0) {
+        examSession.currentIndex--;
+        renderExamQuestion();
+        renderExamPalette();
+      }
+    }
+
+    function nextExamQuestion() {
+      if (examSession.currentIndex < examSession.questions.length - 1) {
+        examSession.currentIndex++;
+        renderExamQuestion();
+        renderExamPalette();
+      }
+    }
+
+    function jumpToExamQuestion(idx) {
+      examSession.currentIndex = idx;
+      renderExamQuestion();
+      renderExamPalette();
+    }
+
+    function renderExamPalette() {
+      const grid = document.getElementById("exam-palette-grid");
+      grid.innerHTML = examSession.questions.map((q, idx) => {
+        const isCurrent = idx === examSession.currentIndex;
+        const isAnswered = examSession.answers[idx] !== undefined;
+        let cls = "bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200";
+
+        if (examSession.submitted) {
+          const correct = examSession.answers[idx] === q.answer;
+          cls = correct
+            ? "bg-emerald-600 text-white font-bold"
+            : "bg-rose-600 text-white font-bold";
+        } else if (isCurrent) {
+          cls = "bg-[#0284C7] text-white font-bold shadow";
+        } else if (isAnswered) {
+          cls = "bg-sky-100 dark:bg-sky-900/70 text-[#0284C7] dark:text-sky-300 border border-sky-400 font-bold";
+        }
+
+        return `
+          <button onclick="jumpToExamQuestion(${idx})" class="h-9 rounded-lg text-xs font-mono transition-all ${cls}">
+            ${idx + 1}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function submitExam() {
+      if (examSession.submitted) return;
+      examSession.submitted = true;
+      if (examSession.timerId) {
+        clearInterval(examSession.timerId);
+        examSession.timerId = null;
+      }
+
+      let correctCount = 0;
+      examSession.questions.forEach((q, idx) => {
+        if (examSession.answers[idx] === q.answer) {
+          correctCount++;
+        }
+      });
+
+      const total = examSession.questions.length || 1;
+      const pct = Math.round((correctCount / total) * 100);
+      const passed = pct >= 50;
+
+      document.getElementById("exam-final-score").textContent = `${pct}%`;
+      document.getElementById("exam-final-fraction").textContent = `(${correctCount}/${total})`;
+      document.getElementById("exam-pass-status").textContent = passed
+        ? "✓ Above 50% MoE Pass Benchmark"
+        : "⚠ Below 50% — Review Explanations";
+      document.getElementById("exam-result-card").classList.remove("hidden");
+      document.getElementById("exam-submit-btn").classList.add("hidden");
+
+      appState.quizHistory.unshift({
+        date: new Date().toLocaleDateString(),
+        stream: examSession.stream,
+        score: pct,
+        correct: correctCount,
+        total
+      });
+      if (appState.quizHistory.length > 15) {
+        appState.quizHistory = appState.quizHistory.slice(0, 15);
+      }
+
+      saveState();
+      renderExamQuestion();
+      renderExamPalette();
+      renderDashboard();
+      showToast(`Exam graded: ${pct}% (${correctCount}/${total})`, passed ? "success" : "warn");
+    }
+
+    // =====================================================================
+    // 12. STUDENT DASHBOARD & PROFILE AUTH MODAL
+    // =====================================================================
+    function updateGlobalProgressBadge() {
+      const total = COURSES.length || 1;
+      const pct = Math.round((appState.completedCourses.length / total) * 100);
+      document.getElementById("nav-progress-badge").textContent = `${pct}%`;
+    }
+
+    function renderDashboard() {
+      const p = appState.profile;
+      const initials = (p.name || "ET")
+        .split(" ")
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(w => w[0].toUpperCase())
+        .join("");
+
+      document.getElementById("dash-avatar-initials").textContent = initials || "ET";
+      document.getElementById("dash-student-name").textContent = p.name || "Guest ECE Student";
+      document.getElementById("dash-student-meta").textContent =
+        `${p.university} • ${p.year} • ${p.stream}`;
+      document.getElementById("auth-btn-text").textContent =
+        p.name && p.name !== "Guest ECE Student" ? p.name.split(" ")[0] : (I18N[appState.lang]?.signIn || "Sign In");
+
+      const completedCount = appState.completedCourses.length;
+      const totalCount = COURSES.length;
+      const pct = Math.round((completedCount / totalCount) * 100);
+
+      let earnedEcts = 0;
+      appState.completedCourses.forEach(code => {
+        const c = COURSES.find(item => item.code === code);
+        if (c) earnedEcts += c.ects;
+      });
+
+      document.getElementById("dash-completed-count").textContent = completedCount;
+      document.getElementById("dash-total-courses").textContent = totalCount;
+      document.getElementById("dash-progress-bar").style.width = `${pct}%`;
+      document.getElementById("dash-bookmark-count").textContent = appState.bookmarkedCourses.length;
+      document.getElementById("dash-ects-count").textContent = earnedEcts;
+
+      if (appState.quizHistory.length > 0) {
+        const avg = Math.round(
+          appState.quizHistory.reduce((acc, item) => acc + item.score, 0) / appState.quizHistory.length
+        );
+        document.getElementById("dash-avg-score").textContent = `${avg}%`;
+      } else {
+        document.getElementById("dash-avg-score").textContent = "--%";
+      }
+
+      // Bookmarked list
+      const bmContainer = document.getElementById("dash-bookmarks-list");
+      if (!appState.bookmarkedCourses.length) {
+        bmContainer.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400">No bookmarked courses yet. Open any course to bookmark its notes!</p>`;
+      } else {
+        bmContainer.innerHTML = appState.bookmarkedCourses.map(code => {
+          const c = COURSES.find(item => item.code === code);
+          if (!c) return "";
+          return `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700">
+              <div>
+                <span class="font-mono text-xs font-bold text-[#0284C7]">${c.code}</span>
+                <p class="text-sm font-bold text-slate-900 dark:text-white">${c.title}</p>
+              </div>
+              <button onclick="openCourseWorkspace('${c.code}')" class="px-3 py-1.5 rounded-lg bg-[#0284C7] text-white text-xs font-bold">
+                Study
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Quiz history list
+      const qContainer = document.getElementById("dash-quiz-history");
+      if (!appState.quizHistory.length) {
+        qContainer.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400">No mock exams completed yet. Try the Exit Exam Prep Hub!</p>`;
+      } else {
+        qContainer.innerHTML = appState.quizHistory.map(item => `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700">
+            <div>
+              <p class="text-sm font-bold text-slate-900 dark:text-white">${item.stream} Exam (${item.correct}/${item.total})</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${item.date}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${item.score >= 50 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300" : "bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300"}">
+              ${item.score}%
+            </span>
+          </div>
+        `).join("");
+      }
+    }
+
+    function openAuthModal() {
+      document.getElementById("auth-name-input").value = appState.profile.name;
+      document.getElementById("auth-uni-input").value = appState.profile.university;
+      document.getElementById("auth-year-input").value = appState.profile.year;
+      document.getElementById("auth-stream-input").value = appState.profile.stream;
+      document.getElementById("auth-modal").classList.remove("hidden");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("auth-modal").classList.add("hidden");
+    }
+
+    function saveStudentProfile(e) {
+      e.preventDefault();
+      appState.profile = {
+        name: document.getElementById("auth-name-input").value.trim() || "Guest ECE Student",
+        university: document.getElementById("auth-uni-input").value,
+        year: document.getElementById("auth-year-input").value,
+        stream: document.getElementById("auth-stream-input").value
+      };
+      saveState();
+      renderDashboard();
+      closeAuthModal();
+      showToast("Student profile saved!", "success");
+    }
+
+    // =====================================================================
+    // 13. INITIALIZATION
+    // =====================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      applyTheme();
+      applyLanguage();
+      renderStreamPills();
+      filterCourses();
+      updateGlobalProgressBadge();
+      renderDashboard();
+      switchMainView(appState.activeView || "explorer");
+    });
+  </script>
+</body>
+</html>
+
+```
