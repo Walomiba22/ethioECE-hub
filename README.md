@@ -1,6 +1,4 @@
-# ethioECE-hub
-Interactive BSc Electrical &amp; Computer Engineering learning hub for Ethiopian universities — featuring harmonized Year 1–5 courses, free online labs &amp; PDFs, circuit/signal simulators, and an MoE Exit Exam simulato
-# EthioECE Hub 🇪🇹
+
 
 **EthioECE Hub** is an interactive web-based learning and exam preparation platform built for Ethiopian university BSc Electrical and Computer Engineering (ECE) students.
 
